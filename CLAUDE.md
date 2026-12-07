@@ -23,6 +23,7 @@ This folder (on the Desktop as "RDB-Recipes") is synced to https://github.com/Da
   - (new subfolders are fine for new document types)
 - templates/ (holds recipe-template.md)
 - tools/ (holds scale_recipe.py)
+- costing/ (holds ingredient-prices.csv, used by the website to cost recipes)
 - website/ (builds the private recipe website from the folders above; no recipes go here. Its build output, website/docs and website/site, is not committed)
 
 ## 3. Recipe rules
@@ -30,6 +31,8 @@ This folder (on the Desktop as "RDB-Recipes") is synced to https://github.com/Da
 - Quantities go in the Ingredients table so they can be scaled with:
   `python tools/scale_recipe.py "<recipe file>" <servings>`
 - Allergens must be listed.
+- Tags are optional (`**Tags:**` line). A finished-dish photo is optional; name it `<recipe file name> - photo.jpg` and keep it beside the recipe.
+- New ingredients can be priced in `costing/ingredient-prices.csv` (spelled as in the recipe). Missing prices are not an error.
 - If I add a photo, scan, PDF or Word file of a recipe, type it into the template (converted to 4 servings if needed), save it in the right folder, and keep the original beside it.
 
 ## 4. What "correct" means

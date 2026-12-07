@@ -16,6 +16,7 @@ The recipes I wrote at college, plus my kitchen reference documents, kept in one
 | `Kitchen Documents/Food Safety & Hygiene/` | Cleaning schedules, temperature records, hygiene |
 | `templates/` | Blank recipe template |
 | `tools/` | Recipe scaling tool |
+| `costing/` | Ingredient prices for recipe costing |
 | `website/` | Builds the private recipe website (no recipes go here) |
 
 ## Servings rule
@@ -40,7 +41,9 @@ always scale exactly. Taste and adjust when scaling up a lot.
 ## Website
 
 The `website/` folder turns these folders into a private website with search,
-a servings box on every recipe, an allergen finder, large text and printing.
+a servings box and costing on every recipe, kitchen mode (step ticking, timers,
+screen on), an allergen finder and printable allergen matrix, a prep and shopping
+list builder, browse by tag, large text, printing, and phone install with offline use.
 It rebuilds itself from the recipe folders, so there is nothing extra to update.
 
 To preview it on this computer:
