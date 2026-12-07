@@ -20,6 +20,7 @@ A smooth, creamy white sauce thickened with a roux and milk.
 **Prep time:** 5 min
 **Cook time:** 15 min
 **Allergens:** gluten (wheat), milk
+**Tags:** vegetarian, mother sauce, roux, white sauce, classic French
 
 ## Ingredients
 
@@ -59,6 +60,7 @@ A light, delicate sauce made with a light roux and stock.
 **Prep time:** 5 min
 **Cook time:** 20 min
 **Allergens:** gluten (wheat), milk; celery (most stocks contain it, so check yours); fish (if made with fish stock)
+**Tags:** mother sauce, roux, classic French, vegetarian option
 
 ## Ingredients
 
@@ -97,6 +99,7 @@ A rich, brown sauce made with a dark roux and stock.
 **Prep time:** 15 min
 **Cook time:** 1 hr 30 min
 **Allergens:** gluten (wheat), milk, celery
+**Tags:** mother sauce, roux, brown sauce, classic French
 
 ## Ingredients
 
@@ -140,6 +143,7 @@ A rich emulsion of egg yolks and clarified butter.
 **Prep time:** 10 min
 **Cook time:** 10 min
 **Allergens:** egg, milk
+**Tags:** vegetarian, mother sauce, emulsion, classic French
 
 ## Ingredients
 
@@ -179,6 +183,7 @@ A simple, vibrant tomato sauce.
 **Prep time:** 10 min
 **Cook time:** 30 min
 **Allergens:** milk
+**Tags:** vegetarian, mother sauce, tomato, classic French
 
 ## Ingredients
 
