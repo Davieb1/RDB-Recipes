@@ -5,23 +5,31 @@
     python website/build.py --serve   build, then preview at http://127.0.0.1:8000
 
 The recipe folders stay the master copy. This script copies them into
-website/docs (a throwaway folder), adds a home page, a page for each
-section, the allergen finder and the menu, then runs MkDocs.
+website/docs (a throwaway folder), reads every dish (ingredients, allergens,
+tags, photo), adds the home page, section pages and kitchen tools, then runs
+MkDocs and adds the offline files (service worker) for phone install.
 """
+import csv
+import hashlib
 import html
-from urllib.parse import quote
+import json
 import re
 import shutil
 import subprocess
 import sys
+from fractions import Fraction
 from pathlib import Path
+from urllib.parse import quote
 
 from markdown.extensions.toc import slugify
 
 ROOT = Path(__file__).resolve().parent.parent
 WEB = ROOT / "website"
 DOCS = WEB / "docs"
+SITE = WEB / "site"
 GEN_CONFIG = WEB / "mkdocs.gen.yml"
+PRICES = ROOT / "costing" / "ingredient-prices.csv"
+BASE_SERVINGS = 4
 
 SECTIONS = ["Apps", "Entrees", "Desserts", "Sauces", "Kitchen Documents"]
 BLURB = {
@@ -52,13 +60,32 @@ ALLERGENS = {
     "Sulphites": ["sulphites?", "sulfites?", "sulphur dioxide"],
 }
 MAYBE = re.compile(r"\(if\b|\bcheck\b|\bmay\b|\boptional\b", re.I)
+# Dietary tags worked out from the allergens: tag -> allergens the dish must be free of
+FREE_FROM = {"gluten-free": ["Gluten"], "dairy-free": ["Milk"], "egg-free": ["Eggs"],
+             "nut-free": ["Nuts", "Peanuts"]}
 
+
+# ---------------------------------------------------------------- helpers
 
 def page_title(md_text, fallback):
     for line in md_text.splitlines():
         if line.startswith("# "):
             return line[2:].strip()
     return fallback
+
+
+def clean_dish_name(name):
+    return re.sub(r"^\d+\.\s*", "", name).strip()
+
+
+def parse_qty(text):
+    text = text.strip()
+    if not text:
+        return None
+    try:
+        return float(sum(Fraction(p) for p in text.split()))
+    except (ValueError, ZeroDivisionError):
+        return None
 
 
 def split_top_level(text):
@@ -88,22 +115,85 @@ def classify(allergen_text):
     return contains, maybe - contains
 
 
-def attach_files(md_path, md_text):
-    """Show charts and original scans that belong to this page at the bottom."""
-    stem = md_path.stem
-    extras = sorted(p for p in md_path.parent.iterdir()
-                    if p.is_file() and p.suffix.lower() != ".md" and p.name not in SKIP
-                    and p.name.startswith(stem))
-    if not extras:
-        return md_text, set()
-    out = ["", "---", "", "## Charts and originals", ""]
-    for p in extras:
-        if p.suffix.lower() in IMAGE_EXT:
-            out += [f"[![{p.stem}](<{p.name}>)](<{p.name}>){{ .rdb-chart }}", "", f"*{p.name}*", ""]
-        else:
-            out += [f"- [{p.name}](<{p.name}>)", ""]
-    return md_text.rstrip() + "\n" + "\n".join(out), {p.name for p in extras}
+def href(path, anchor=""):
+    return quote(path.replace(".md", ".html")) + (f"#{anchor}" if anchor else "")
 
+
+def image_md(name, cls="rdb-chart"):
+    return f"[![{Path(name).stem}](<{name}>)](<{name}>){{ .{cls} }}"
+
+
+def is_photo(path, stem):
+    return (path.suffix.lower() in IMAGE_EXT and path.name.startswith(stem)
+            and re.search(r"photo|plated|finished", path.stem, re.I))
+
+
+# ---------------------------------------------------------------- reading dishes
+
+def read_dishes(text, rel_path, category):
+    """Every dish on a page: a heading with a Servings line or an Ingredients table."""
+    first = page_title(text, rel_path)
+    dishes, cur, in_ing = [], None, False
+
+    def start(heading):
+        return {"title": clean_dish_name(heading), "heading": heading, "page": rel_path,
+                "href": href(rel_path, "" if heading == first else slugify(heading, "-")),
+                "category": category, "allergenText": None, "contains": [], "maybe": [],
+                "tags": [], "ingredients": [], "servings": None}
+
+    for line in text.splitlines():
+        s = line.strip()
+        if line.startswith("# "):
+            cur, in_ing = start(line[2:].strip()), False
+            dishes.append(cur)
+            continue
+        if cur is None:
+            continue
+        if line.startswith("## "):
+            in_ing = s.lower() == "## ingredients"
+            continue
+        m = re.match(r"\*\*Allergens:\*\*\s*(.*)", s)
+        if m:
+            cur["allergenText"] = m.group(1).strip()
+            c, may = classify(cur["allergenText"])
+            cur["contains"], cur["maybe"] = sorted(c), sorted(may)
+        m = re.match(r"\*\*Tags:\*\*\s*(.*)", s)
+        if m:
+            cur["tags"] = [t.strip().lower() for t in split_top_level(m.group(1))]
+        m = re.match(r"\*\*Servings:\*\*\s*(\d+)", s)
+        if m:
+            cur["servings"] = int(m.group(1))
+        if in_ing and s.startswith("|"):
+            cells = [c.strip() for c in s.strip("|").split("|")]
+            if len(cells) < 3 or cells[0].lower() == "qty" or re.fullmatch(r":?-+:?", cells[0]):
+                continue
+            cur["ingredients"].append({"q": parse_qty(cells[0]), "u": cells[1], "n": cells[2],
+                                       "note": cells[3] if len(cells) > 3 else ""})
+    dishes = [d for d in dishes if d["ingredients"] or d["servings"] or d["allergenText"]]
+    for d in dishes:
+        auto = []
+        if d["allergenText"] is not None:
+            flagged = set(d["contains"]) | set(d["maybe"])
+            auto = [t for t, need in FREE_FROM.items() if not flagged & set(need)]
+        d["autoTags"] = auto
+    return dishes
+
+
+def read_prices():
+    prices = {}
+    if PRICES.exists():
+        with PRICES.open(encoding="utf-8-sig", newline="") as f:
+            for row in csv.DictReader(f):
+                try:
+                    prices[row["ingredient"].strip().lower()] = {
+                        "unit": row["unit"].strip(), "price": float(row["price_gbp"]),
+                        "estimate": row.get("source", "").strip().lower() in ("", "estimate")}
+                except (KeyError, ValueError):
+                    continue
+    return prices
+
+
+# ---------------------------------------------------------------- pages
 
 def copy_content():
     if DOCS.exists():
@@ -118,22 +208,50 @@ def copy_content():
     shutil.copytree(WEB / "assets", DOCS / "assets")
 
 
-def build_folder(folder, rel, entries, depth=0):
-    """Prepare one folder: attach files, write its index page, return its menu."""
+def decorate_page(md, text):
+    """Put the dish photo at the top, and charts and originals at the bottom."""
+    stem = md.stem
+    files = sorted(p for p in md.parent.iterdir()
+                   if p.is_file() and p.suffix.lower() != ".md" and p.name not in SKIP
+                   and p.name.startswith(stem))
+    photos = [p for p in files if is_photo(p, stem)]
+    extras = [p for p in files if p not in photos]
+    if photos:
+        lines = text.splitlines()
+        i = next((n for n, l in enumerate(lines) if l.startswith("# ")), -1)
+        hero = ["", image_md(photos[0].name, "rdb-hero"), ""]
+        lines[i + 1:i + 1] = hero
+        text = "\n".join(lines) + "\n"
+    if extras:
+        out = ["", "---", "", "## Charts and originals", ""]
+        for p in extras:
+            if p.suffix.lower() in IMAGE_EXT:
+                out += [image_md(p.name), "", f"*{p.name}*", ""]
+            else:
+                out += [f"- [{p.name}](<{p.name}>)", ""]
+        text = text.rstrip() + "\n" + "\n".join(out)
+    return text, {p.name for p in files}, (photos[0].name if photos else None)
+
+
+def build_folder(folder, rel, section, dishes, depth=0):
+    """Prepare one folder: decorate pages, write its index page, return its menu."""
     pages, used = [], set()
     for md in sorted(folder.glob("*.md")):
         if md.name == "index.md":
             continue
         text = md.read_text(encoding="utf-8")
-        text, attached = attach_files(md, text)
+        page_path = f"{rel}/{md.name}"
+        found = read_dishes(text, page_path, section)
+        text, attached, photo = decorate_page(md, text)
         used |= attached
         md.write_text(text, encoding="utf-8")
-        title = page_title(text, md.stem)
-        pages.append((title, f"{rel}/{md.name}"))
-        collect_allergens(text, f"{rel}/{md.name}", title, entries)
+        for d in found:
+            d["photo"] = href(f"{rel}/{photo}") if photo else None
+        dishes.extend(found)
+        pages.append((page_title(text, md.stem), page_path, photo, len(found)))
 
     subfolders = sorted(p for p in folder.iterdir() if p.is_dir())
-    sub_navs = [build_folder(sub, f"{rel}/{sub.name}", entries, depth + 1) for sub in subfolders]
+    sub_navs = [build_folder(sub, f"{rel}/{sub.name}", section, dishes, depth + 1) for sub in subfolders]
     loose = sorted(p for p in folder.iterdir()
                    if p.is_file() and p.suffix.lower() != ".md" and p.name not in used)
 
@@ -142,12 +260,18 @@ def build_folder(folder, rel, entries, depth=0):
     if name in BLURB:
         lines += [BLURB[name], ""]
     if pages:
-        lines += ["## Recipes and documents" if depth == 0 else "## Documents", ""]
-        lines += [f"- [{t}](<{Path(p).name}>)" for t, p in pages] + [""]
+        lines += ["## Recipes and documents" if depth == 0 else "## Documents", "",
+                  '<div class="rdb-cards" markdown="0">']
+        for title, path, photo, n in pages:
+            img = f'<img src="{html.escape(quote(photo))}" alt="">' if photo else ""
+            extra = f"{n} dish{'es' if n != 1 else ''}" if n else "Reference document"
+            lines.append(f'<a class="rdb-card" href="{html.escape(quote(Path(path).name.replace(".md", ".html")))}">'
+                         f'{img}<b>{html.escape(title)}</b><em>{extra}</em></a>')
+        lines += ["</div>", ""]
     if subfolders:
         lines += ["## Sections", ""]
         for sub in subfolders:
-            n = len(list(sub.rglob("*.md")))
+            n = len([p for p in sub.rglob("*.md") if p.name != "index.md"])
             label = f"{n} document{'s' if n != 1 else ''}" if n else "nothing yet"
             lines.append(f"- [{sub.name}](<{sub.name}/index.md>) ({label})")
         lines.append("")
@@ -155,7 +279,7 @@ def build_folder(folder, rel, entries, depth=0):
         lines += ["## Other files", ""]
         for p in loose:
             if p.suffix.lower() in IMAGE_EXT:
-                lines += [f"[![{p.stem}](<{p.name}>)](<{p.name}>){{ .rdb-chart }}", "", f"*{p.name}*", ""]
+                lines += [image_md(p.name), "", f"*{p.name}*", ""]
             else:
                 lines.append(f"- [{p.name}](<{p.name}>)")
         lines.append("")
@@ -163,47 +287,32 @@ def build_folder(folder, rel, entries, depth=0):
         lines += ['!!! note "Nothing here yet"', "    Recipes added to this folder will appear here automatically.", ""]
     (folder / "index.md").write_text("\n".join(lines), encoding="utf-8")
 
-    nav = [f"{rel}/index.md"] + [{t: p} for t, p in pages] + sub_navs
+    nav = [f"{rel}/index.md"] + [{t: p} for t, p, _, _ in pages] + sub_navs
     return {name: nav}
 
 
-def collect_allergens(text, path, page, entries):
-    """Record every '**Allergens:**' line, under the heading it belongs to."""
-    heading, anchor = page, ""
-    for line in text.splitlines():
-        if line.startswith("# "):
-            heading = line[2:].strip()
-            anchor = slugify(heading, "-")
-        m = re.match(r"\*\*Allergens:\*\*\s*(.*)", line.strip())
-        if m:
-            contains, maybe = classify(m.group(1))
-            # The first heading on a page is the page itself, so needs no anchor.
-            first = page_title(text, page)
-            link = path + ("" if heading == first else f"#{anchor}")
-            entries.append({"dish": heading, "page": page, "link": link,
-                            "text": m.group(1).strip(), "contains": contains, "maybe": maybe})
+def allergen_dishes(dishes):
+    return sorted((d for d in dishes if d["allergenText"] is not None), key=lambda d: d["title"].lower())
 
 
-def write_allergen_page(entries):
+def write_allergen_finder(dishes):
     names = list(ALLERGENS)
-    boxes = "\n".join(
-        f'<label class="rdb-chip"><input type="checkbox" value="{n}"> {n}</label>' for n in names)
+    boxes = "\n".join(f'<label class="rdb-chip"><input type="checkbox" value="{n}"> {n}</label>' for n in names)
     rows = []
-    for e in sorted(entries, key=lambda e: e["dish"].lower()):
-        chips = "".join(f'<span class="rdb-a rdb-a-yes">{n}</span>' for n in names if n in e["contains"])
-        chips += "".join(f'<span class="rdb-a rdb-a-may">{n}?</span>' for n in names if n in e["maybe"])
-        if not chips:
-            chips = '<span class="rdb-a rdb-a-none">None listed</span>'
-        dish = re.sub(r"^\d+\.\s*", "", e["dish"])
+    for d in allergen_dishes(dishes):
+        chips = "".join(f'<span class="rdb-a rdb-a-yes">{n}</span>' for n in d["contains"])
+        chips += "".join(f'<span class="rdb-a rdb-a-may">{n}?</span>' for n in d["maybe"])
+        chips = chips or '<span class="rdb-a rdb-a-none">None listed</span>'
         rows.append(
-            f'<tr data-contains="{",".join(sorted(e["contains"]))}" data-may="{",".join(sorted(e["maybe"]))}">'
-            f'<td><a href="{html.escape(quote(e["link"].replace(".md", ".html"), safe="/#"), quote=True)}">{html.escape(dish)}</a>'
-            f'<br><small>{html.escape(e["page"])}</small></td>'
-            f'<td>{chips}<br><small>{html.escape(e["text"])}</small></td></tr>')
+            f'<tr data-contains="{",".join(d["contains"])}" data-may="{",".join(d["maybe"])}">'
+            f'<td><a href="{html.escape(d["href"], quote=True)}">{html.escape(d["title"])}</a>'
+            f'<br><small>{html.escape(d["category"])}</small></td>'
+            f'<td>{chips}<br><small>{html.escape(d["allergenText"])}</small></td></tr>')
     body = "\n".join(rows) or '<tr><td colspan="2">No recipes with allergens listed yet.</td></tr>'
-    page = f"""# Allergen finder
+    (DOCS / "allergens.md").write_text(f"""# Allergen finder
 
 Tick the allergens a guest can't have. Any dish that contains them is hidden, leaving only what's safe to offer.
+For the full printable chart, see the [allergen matrix](allergen-matrix.md).
 
 <div class="rdb-filter" markdown="0">
 <div class="rdb-chips">
@@ -222,16 +331,121 @@ Tick the allergens a guest can't have. Any dish that contains them is hidden, le
 !!! warning "Always check"
     This list is built from the allergen line on each recipe. Always check the actual ingredients and
     any bought-in products (stocks, sauces, bread) before telling a guest a dish is safe.
-"""
-    (DOCS / "allergens.md").write_text(page, encoding="utf-8")
+""", encoding="utf-8")
 
 
-def write_home(entries):
-    counts = {s: len(list((DOCS / s).rglob("*.md"))) - len(list((DOCS / s).rglob("index.md"))) for s in SECTIONS}
+def write_allergen_matrix(dishes):
+    names = list(ALLERGENS)
+    head = "".join(f'<th class="rdb-vert"><span>{n}</span></th>' for n in names)
+    rows = []
+    for d in allergen_dishes(dishes):
+        cells = "".join(
+            '<td class="rdb-m-yes" title="Contains">&#10004;</td>' if n in d["contains"] else
+            '<td class="rdb-m-may" title="May contain">?</td>' if n in d["maybe"] else "<td></td>"
+            for n in names)
+        rows.append(f'<tr><th class="rdb-dish"><a href="{html.escape(d["href"], quote=True)}">'
+                    f'{html.escape(d["title"])}</a><small>{html.escape(d["category"])}</small></th>{cells}</tr>')
+    body = "\n".join(rows) or f'<tr><td colspan="{len(names) + 1}">No recipes with allergens listed yet.</td></tr>'
+    (DOCS / "allergen-matrix.md").write_text(f"""---
+hide:
+  - toc
+---
+
+# Allergen matrix
+
+The 14 allergens for every dish, built from each recipe's allergen line. Print it (landscape) for the pass or
+for front of house.
+
+<div class="rdb-matrix-key" markdown="0"><span class="rdb-m-yes">&#10004;</span> Contains
+<span class="rdb-m-may">?</span> May contain (depends on an ingredient choice, e.g. the stock) &middot;
+blank = not listed</div>
+
+<div class="rdb-matrix-wrap" markdown="0">
+<table class="rdb-matrix">
+<thead><tr><th class="rdb-dish">Dish</th>{head}</tr></thead>
+<tbody>
+{body}
+</tbody>
+</table>
+</div>
+
+<p class="rdb-matrix-foot" markdown="0">RDB Recipes allergen matrix. Check bought-in products and any recipe changes
+before relying on it. Printed: <span class="rdb-printdate"></span></p>
+
+<style>@page {{ size: A4 landscape; margin: 10mm; }}</style>
+""", encoding="utf-8")
+
+
+def write_prep_list():
+    (DOCS / "prep-list.md").write_text("""---
+hide:
+  - toc
+---
+
+# Prep and shopping list
+
+Enter the covers (portions) for each dish you're making. The list adds everything up, scaled from each
+recipe's 4 servings, and groups it by section.
+
+<div id="rdb-prep" markdown="0"></div>
+
+!!! tip "Seasoning"
+    Items written as "to taste" are listed separately with no amount. Taste and adjust when scaling up a lot.
+""", encoding="utf-8")
+
+
+def write_costing_page():
+    (DOCS / "costing.md").write_text("""---
+hide:
+  - toc
+---
+
+# Recipe costing
+
+Cost per portion for every dish, and the selling price needed to hit your target gross profit (GP).
+Each recipe page also shows its own costing under the ingredients.
+
+<div id="rdb-costing-summary" markdown="0"></div>
+
+## Ingredient prices
+
+Prices come from `costing/ingredient-prices.csv` in your recipe folder. Rows marked **estimate** are rough
+UK wholesale prices. Replace them with your supplier's prices and change the source column.
+
+<div id="rdb-price-list" markdown="0"></div>
+""", encoding="utf-8")
+
+
+def write_tags_page():
+    (DOCS / "tags.md").write_text("""---
+hide:
+  - toc
+---
+
+# Browse by tag
+
+Tick tags to narrow the list. Dishes must match every tag you tick. Dietary tags such as
+*gluten-free* and *dairy-free* are worked out from each recipe's allergens.
+
+<div id="rdb-tags" markdown="0"></div>
+""", encoding="utf-8")
+
+
+def write_home(dishes):
+    def count(section):
+        return len([p for p in (DOCS / section).rglob("*.md") if p.name != "index.md"])
     cards = "\n".join(
         f'<a class="rdb-card" href="{quote(s)}/index.html"><b>{s}</b><span>{BLURB[s]}</span>'
-        f'<em>{counts[s]} {"item" if counts[s] == 1 else "items"}</em></a>' for s in SECTIONS)
-    page = f"""---
+        f'<em>{count(s)} {"item" if count(s) == 1 else "items"}</em></a>' for s in SECTIONS)
+    tools = [
+        ("allergens.html", "Allergen finder", "Find dishes that are safe for a guest's allergies.", "rdb-card-alt"),
+        ("allergen-matrix.html", "Allergen matrix", "The 14 allergens for every dish, ready to print.", "rdb-card-alt"),
+        ("prep-list.html", "Prep and shopping list", "Pick dishes and covers, get one combined list.", "rdb-card-tool"),
+        ("costing.html", "Recipe costing", "Cost per portion and selling price at your GP.", "rdb-card-tool"),
+        ("tags.html", "Browse by tag", "Vegetarian, gluten-free, technique and more.", "rdb-card-tool"),
+    ]
+    tool_cards = "\n".join(f'<a class="rdb-card {c}" href="{h}"><b>{t}</b><span>{s}</span></a>' for h, t, s, c in tools)
+    (DOCS / "index.md").write_text(f"""---
 hide:
   - navigation
   - toc
@@ -243,41 +457,77 @@ The recipes I created at college, plus my kitchen documents, in one place.
 
 <div class="rdb-cards" markdown="0">
 {cards}
-<a class="rdb-card rdb-card-alt" href="allergens.html"><b>Allergen finder</b><span>Find dishes that are safe for a guest's allergies.</span><em>{len(entries)} dishes</em></a>
+</div>
+
+## Kitchen tools
+
+<div class="rdb-cards" markdown="0">
+{tool_cards}
 </div>
 
 ## Using this site
 
 - **Search**: press <kbd>/</kbd> or use the search box to find any recipe, ingredient or technique.
-- **Change the servings**: every recipe is written for 4. Use the servings box at the top of a recipe and every quantity updates.
-- **Large text**: use the **A+** button (bottom right) for easier reading on the pass.
-- **Print**: use the **Print** button for a clean recipe card without the menus.
+- **Change the servings**: every recipe is written for 4. Use the servings box at the top of a recipe and every quantity (and the costing) updates.
+- **Kitchen mode**: on a recipe, tap a method step to tick it off, and tap a time (e.g. *10 minutes*) to start a timer. **Screen on** stops your phone or tablet going to sleep.
+- **Large text** and **Print**: buttons in the bottom right of every page.
+- **Install on your phone**: open the browser menu and choose **Add to Home screen** (Android) or **Share → Add to Home Screen** (iPhone). Pages you've opened then work without signal.
 
 Seasoning, raising agents and gelatine don't always scale exactly, so taste and adjust when scaling up a lot.
-"""
-    (DOCS / "index.md").write_text(page, encoding="utf-8")
+""", encoding="utf-8")
+
+
+def write_data(dishes, prices):
+    keep = ("title", "category", "href", "contains", "maybe", "tags", "autoTags", "ingredients", "page", "photo")
+    data = {"base": BASE_SERVINGS, "allergens": list(ALLERGENS), "prices": prices,
+            "dishes": [{k: d[k] for k in keep} for d in dishes if d["ingredients"] or d["allergenText"]]}
+    (DOCS / "assets" / "rdb-data.js").write_text(
+        "window.RDB = " + json.dumps(data, ensure_ascii=False) + ";\n", encoding="utf-8")
 
 
 def write_config(section_navs):
-    import json
-    nav = [{"Home": "index.md"}] + section_navs + [{"Allergen finder": "allergens.md"}]
+    tools = {"Kitchen tools": [{"Allergen finder": "allergens.md"}, {"Allergen matrix": "allergen-matrix.md"},
+                               {"Prep and shopping list": "prep-list.md"}, {"Recipe costing": "costing.md"},
+                               {"Browse by tag": "tags.md"}]}
+    nav = [{"Home": "index.md"}] + section_navs + [tools]
     GEN_CONFIG.write_text(
         "# Generated by build.py: do not edit.\nINHERIT: mkdocs.yml\nnav: " + json.dumps(nav, ensure_ascii=False) + "\n",
         encoding="utf-8")
 
 
+def write_service_worker():
+    """Offline support: precache every page and file of the built site."""
+    skip = {"sw.js", "sitemap.xml", "sitemap.xml.gz", "404.html"}
+    files = sorted(p.relative_to(SITE).as_posix() for p in SITE.rglob("*")
+                   if p.is_file() and p.name not in skip)
+    digest = hashlib.sha256()
+    for f in files:
+        digest.update(f.encode())
+        digest.update((SITE / f).read_bytes())
+    version = digest.hexdigest()[:12]
+    urls = json.dumps(["./"] + ["./" + quote(f) for f in files])
+    template = (WEB / "sw-template.js").read_text(encoding="utf-8")
+    (SITE / "sw.js").write_text(template.replace("__VERSION__", version).replace("__FILES__", urls), encoding="utf-8")
+
+
 def main():
     copy_content()
-    entries = []
-    section_navs = [build_folder(DOCS / s, s, entries) for s in SECTIONS]
-    write_allergen_page(entries)
-    write_home(entries)
+    dishes = []
+    section_navs = [build_folder(DOCS / s, s, s, dishes) for s in SECTIONS]
+    write_allergen_finder(dishes)
+    write_allergen_matrix(dishes)
+    write_prep_list()
+    write_costing_page()
+    write_tags_page()
+    write_home(dishes)
+    write_data(dishes, read_prices())
     write_config(section_navs)
-    cmd = [sys.executable, "-m", "mkdocs", "serve" if "--serve" in sys.argv else "build",
-           "-f", str(GEN_CONFIG)]
-    if "--serve" not in sys.argv:
-        cmd.append("--strict")
-    sys.exit(subprocess.call(cmd, cwd=WEB))
+    if "--serve" in sys.argv:
+        sys.exit(subprocess.call([sys.executable, "-m", "mkdocs", "serve", "-f", str(GEN_CONFIG)], cwd=WEB))
+    code = subprocess.call([sys.executable, "-m", "mkdocs", "build", "--strict", "-f", str(GEN_CONFIG)], cwd=WEB)
+    if code == 0:
+        write_service_worker()
+    sys.exit(code)
 
 
 if __name__ == "__main__":
