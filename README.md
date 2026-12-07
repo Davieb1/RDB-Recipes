@@ -16,6 +16,7 @@ The recipes I wrote at college, plus my kitchen reference documents, kept in one
 | `Kitchen Documents/Food Safety & Hygiene/` | Cleaning schedules, temperature records, hygiene |
 | `templates/` | Blank recipe template |
 | `tools/` | Recipe scaling tool |
+| `website/` | Builds the private recipe website (no recipes go here) |
 
 ## Servings rule
 
@@ -35,3 +36,19 @@ Add `--save` to keep a copy (e.g. `hollandaise-20-servings.md`).
 
 Note: seasoning, raising agents (baking powder, yeast) and gelatine don't
 always scale exactly. Taste and adjust when scaling up a lot.
+
+## Website
+
+The `website/` folder turns these folders into a private website with search,
+a servings box on every recipe, an allergen finder, large text and printing.
+It rebuilds itself from the recipe folders, so there is nothing extra to update.
+
+To preview it on this computer:
+
+```bash
+pip install -r website/requirements.txt
+python website/build.py --serve
+```
+
+Then open http://127.0.0.1:8000.
+

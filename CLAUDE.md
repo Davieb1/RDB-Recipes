@@ -23,6 +23,7 @@ This folder (on the Desktop as "RDB-Recipes") is synced to https://github.com/Da
   - (new subfolders are fine for new document types)
 - templates/ (holds recipe-template.md)
 - tools/ (holds scale_recipe.py)
+- website/ (builds the private recipe website from the folders above; no recipes go here. Its build output, website/docs and website/site, is not committed)
 
 ## 3. Recipe rules
 - Every recipe is written for **4 servings**, using `templates/recipe-template.md`.
