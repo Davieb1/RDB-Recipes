@@ -2,3 +2,11 @@
 Thumbs.db
 desktop.ini
 ~$*
+
+# Website build output (rebuilt from the recipe folders)
+website/docs/
+website/site/
+website/mkdocs.gen.yml
+
+# Local Claude app settings
+.claude/

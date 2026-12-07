@@ -1,0 +1,67 @@
+/* RDB Recipes: colours match the training charts (navy and gold). */
+:root {
+  --md-primary-fg-color: #172a45;
+  --md-primary-fg-color--light: #2c4466;
+  --md-primary-fg-color--dark: #0f1d31;
+  --md-accent-fg-color: #c9952a;
+}
+[data-md-color-scheme="slate"] {
+  --md-primary-fg-color: #172a45;
+  --md-accent-fg-color: #e6b23a;
+}
+
+/* Home page cards */
+.rdb-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr)); gap: .8rem; margin: 1.2rem 0; }
+.rdb-card { display: flex; flex-direction: column; gap: .3rem; padding: 1rem 1.1rem; border-radius: .4rem;
+  border: 2px solid var(--md-default-fg-color--lightest); border-top: 6px solid #172a45;
+  color: var(--md-default-fg-color) !important; background: var(--md-default-bg-color); transition: transform .1s; }
+.rdb-card:hover { transform: translateY(-2px); border-color: #c9952a; }
+.rdb-card b { font-size: 1.1rem; color: var(--md-typeset-a-color); }
+.rdb-card span { font-size: .8rem; }
+.rdb-card em { font-size: .7rem; opacity: .7; margin-top: auto; }
+.rdb-card-alt { border-top-color: #c0392b; }
+
+/* Charts and originals */
+.md-typeset img.rdb-chart, .md-typeset .rdb-chart img { border: 1px solid var(--md-default-fg-color--lightest); border-radius: .3rem; }
+
+/* Servings box on recipe pages */
+.rdb-scaler { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; padding: .6rem .9rem; margin: 0 0 1.2rem;
+  background: #fff8e1; border: 2px solid #e6b23a; border-radius: .4rem; color: #1d1d1d; font-size: .8rem; }
+.rdb-scaler input { width: 4.5rem; font-size: 1rem; padding: .2rem .4rem; border: 1px solid #b88a1d; border-radius: .25rem; }
+.rdb-scaler button, .rdb-tools button { cursor: pointer; border: 1px solid #172a45; background: #172a45; color: #fff;
+  border-radius: .25rem; padding: .25rem .7rem; font-size: .75rem; }
+.rdb-scaler .rdb-quick button { background: #fff; color: #172a45; }
+.rdb-scaled td.rdb-qty { background: #fff3c4; font-weight: bold; color: #172a45; }
+[data-md-color-scheme="slate"] .rdb-scaled td.rdb-qty { background: #4a3c12; color: #ffe9a8; }
+
+/* Floating A+ and Print buttons */
+.rdb-tools { position: fixed; right: 1rem; bottom: 1rem; display: flex; gap: .4rem; z-index: 4; }
+.rdb-tools button { font-size: .8rem; padding: .4rem .8rem; box-shadow: 0 2px 6px rgba(0,0,0,.25); }
+body.rdb-large .md-typeset { font-size: 1.05rem; }
+body.rdb-large .md-typeset table:not([class]) { font-size: .95rem; }
+
+/* Allergen finder */
+.rdb-chips { display: flex; flex-wrap: wrap; gap: .4rem; margin: .8rem 0; }
+.rdb-chip { border: 2px solid var(--md-default-fg-color--lighter); border-radius: 1rem; padding: .2rem .7rem; cursor: pointer; font-size: .75rem; user-select: none; }
+.rdb-chip:has(input:checked) { background: #c0392b; border-color: #c0392b; color: #fff; }
+.rdb-chip input { margin-right: .2rem; }
+.rdb-maybe { font-size: .75rem; display: block; margin: .3rem 0 .6rem; }
+.rdb-count { font-weight: bold; }
+.md-typeset .rdb-allergen-table { display: table; width: 100%; font-size: .75rem; }
+.rdb-a { display: inline-block; border-radius: .8rem; padding: .05rem .55rem; margin: .1rem .15rem .1rem 0; font-size: .7rem; font-weight: bold; }
+.rdb-a-yes { background: #fdecea; color: #a52a1e; border: 1px solid #e3a59d; }
+.rdb-a-may { background: #fff5d6; color: #8a6100; border: 1px solid #e6c46a; }
+.rdb-a-none { background: #e8f5e9; color: #2e7d32; border: 1px solid #a5d6a7; }
+
+/* Print: a clean recipe card */
+@media print {
+  .rdb-tools, .rdb-scaler .rdb-quick, .rdb-scaler button, .md-source-file { display: none !important; }
+  .rdb-scaler { border: 1px solid #999; background: none; }
+  .headerlink { display: none !important; }
+}
+
+/* Dark mode: navy text and borders would vanish, so switch to gold */
+[data-md-color-scheme="slate"] { --md-typeset-a-color: #e6b23a; }
+[data-md-color-scheme="slate"] .rdb-card { border-top-color: #e6b23a; }
+[data-md-color-scheme="slate"] .rdb-card b { color: #e6b23a; }
+[data-md-color-scheme="slate"] .rdb-card-alt { border-top-color: #e5675a; }
