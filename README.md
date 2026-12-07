@@ -1,0 +1,37 @@
+# RDB Recipes
+
+The recipes I wrote at college, plus my kitchen reference documents, kept in one digital copy.
+
+## Folders
+
+| Folder | What goes in it |
+|--------|-----------------|
+| `Apps/` | Appetisers / starters |
+| `Entrees/` | Main courses |
+| `Desserts/` | Desserts and pastry |
+| `Sauces/` | Sauces, stocks, dressings |
+| `Kitchen Documents/Classic Veg Cuts/` | Brunoise, julienne, macédoine, paysanne, jardinière, etc. |
+| `Kitchen Documents/HACCP/` | HACCP plans, CCPs, logs |
+| `Kitchen Documents/Allergens/` | Allergen matrices and the 14 allergens |
+| `Kitchen Documents/Food Safety & Hygiene/` | Cleaning schedules, temperature records, hygiene |
+| `templates/` | Blank recipe template |
+| `tools/` | Recipe scaling tool |
+
+## Servings rule
+
+**Every recipe is written for 4 servings.** Write each new recipe using
+`templates/recipe-template.md`, and put the ingredient quantities in the
+table so they can be scaled.
+
+## Scaling a recipe
+
+Scale any recipe from 4 servings to however many you need:
+
+```bash
+python tools/scale_recipe.py "Sauces/hollandaise.md" 20
+```
+
+Add `--save` to keep a copy (e.g. `hollandaise-20-servings.md`).
+
+Note: seasoning, raising agents (baking powder, yeast) and gelatine don't
+always scale exactly. Taste and adjust when scaling up a lot.
