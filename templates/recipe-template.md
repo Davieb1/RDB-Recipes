@@ -5,6 +5,7 @@
 **Prep time:**
 **Cook time:**
 **Allergens:** (e.g. gluten, milk, egg, nuts, celery, mustard, fish, crustaceans, molluscs, sesame, soya, sulphites, lupin, peanuts)
+**Tags:** (optional, e.g. vegetarian, braise, French, winter; gluten-free etc. are added automatically from the allergens)
 
 ## Ingredients
 
@@ -25,6 +26,8 @@
 -
 
 ## Chef's Notes
+
+- Photo (optional): save a picture of the finished dish beside this file, named "<recipe file name> - photo.jpg".
 
 - Critical control points (temperatures, holding times):
 -
