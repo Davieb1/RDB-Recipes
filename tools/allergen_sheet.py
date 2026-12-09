@@ -25,7 +25,7 @@ OUT_DIR = ROOT / "Kitchen Documents" / "Allergens"
 ALLERGENS = {
     "Celery": (r"celery|celeriac", r"celery|celeriac|stock|bouillon|gravy"),
     "Cereals containing gluten": (r"gluten|wheat|barley|rye|oats|spelt",
-                                  r"flour|spaghetti|pasta|noodle|bread|crumb|couscous|semolina|barley|rye|oat|spelt|pastry|stock cube|roux|beer"),
+                                  r"flour|spaghetti|pasta|noodle|bread|crumb|couscous|semolina|barley|rye|oat|spelt|pastry|stock cube|roux|beer|broth mix|soup mix"),
     "Crustaceans": (r"crustaceans?|prawns?|shrimps?|crabs?|lobsters?|langoustines?", r"prawn|shrimp|crab|lobster|langoustine|crayfish"),
     "Eggs": (r"eggs?", r"egg|mayonnaise|meringue|hollandaise|aioli"),
     "Fish": (r"fish|anchov(?:y|ies)", r"fish|anchov|salmon|cod|haddock|tuna|worcestershire"),
