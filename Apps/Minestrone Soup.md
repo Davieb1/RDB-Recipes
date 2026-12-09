@@ -1,30 +1,30 @@
 # Minestrone Soup
 
 **Category:** Apps
-**Servings:** 4
+**Servings:** 8
 **Prep time:** 15 min
 **Cook time:** 45 min
 **Allergens:** gluten (wheat, in the spaghetti), celery; may also contain milk, soya or mustard from the stock cubes (check the label)
 **Tags:** soup, Italian, winter
 
-Typed from `Minestrone Soup.docx` (kept beside this file). The original made 2 servings; quantities here are doubled to 4.
+Typed from `Minestrone Soup.docx` (kept beside this file). The original made 2 servings; quantities here are multiplied by 4 to make 8.
 
 ## Ingredients
 
 | Qty | Unit | Ingredient | Notes |
 |-----|------|------------|-------|
-| 1    | tbsp   | Olive oil | |
-| 1    | each   | Onion | chopped |
-| 2    | each   | Carrot | peeled and chopped |
-| 2    | each   | Celery stick | large; chopped |
-| 2    | each   | Garlic clove | finely chopped |
-| 2    | tbsp   | Tomato purée | |
-| 1100 | ml     | Vegetable or chicken stock | made from stock cubes |
-| 100  | g      | Dried spaghetti | broken into short lengths |
-| 200  | g      | Cannellini beans | drained and rinsed |
-| 300  | g      | Chopped tomatoes | tinned |
-| 4    | each   | Bacon rashers | chopped |
-| 4    | each   | Green cabbage leaves | finely shredded |
+| 2 | tbsp   | Olive oil | |
+| 2 | each   | Onion | chopped |
+| 4 | each   | Carrot | peeled and chopped |
+| 4 | each   | Celery stick | large; chopped |
+| 4 | each   | Garlic clove | finely chopped |
+| 4 | tbsp   | Tomato purée | |
+| 2200 | ml     | Vegetable or chicken stock | made from stock cubes |
+| 200 | g      | Dried spaghetti | broken into short lengths |
+| 400 | g      | Cannellini beans | drained and rinsed |
+| 600 | g      | Chopped tomatoes | tinned |
+| 8 | each   | Bacon rashers | chopped |
+| 8 | each   | Green cabbage leaves | finely shredded |
 |      |        | Salt and freshly ground black pepper | to taste |
 
 ## Method
