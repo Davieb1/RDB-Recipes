@@ -1,0 +1,126 @@
+#!/usr/bin/env python3
+"""Make an allergen document for a recipe, covering all 14 UK allergens.
+
+Usage:
+    python tools/allergen_sheet.py "Apps/Minestrone Soup.md"
+
+Writes "Kitchen Documents/Allergens/<recipe name> - Allergens.md" (one section per dish
+if the recipe file holds several). Each allergen is marked Contains / May contain / No,
+from the recipe's Allergens line, with the ingredients it comes from. Always read it
+through: it is a starting point to check, not a replacement for checking labels.
+"""
+import re
+import sys
+from datetime import date
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+OUT_DIR = ROOT / "Kitchen Documents" / "Allergens"
+
+# allergen: (words in the Allergens line, words in ingredient names that are a likely source)
+ALLERGENS = {
+    "Celery": (r"celery|celeriac", r"celery|celeriac|stock|bouillon|gravy"),
+    "Cereals containing gluten": (r"gluten|wheat|barley|rye|oats|spelt",
+                                  r"flour|spaghetti|pasta|noodle|bread|crumb|couscous|semolina|barley|rye|oat|spelt|pastry|stock cube|roux|beer"),
+    "Crustaceans": (r"crustaceans?|prawns?|shrimps?|crabs?|lobsters?|langoustines?", r"prawn|shrimp|crab|lobster|langoustine|crayfish"),
+    "Eggs": (r"eggs?", r"egg|mayonnaise|meringue|hollandaise|aioli"),
+    "Fish": (r"fish|anchov(?:y|ies)", r"fish|anchov|salmon|cod|haddock|tuna|worcestershire"),
+    "Lupin": (r"lupin", r"lupin"),
+    "Milk": (r"milk|dairy|butter|cream|cheese", r"milk|butter|cream|cheese|yoghurt|yogurt|parmesan|crème|ghee"),
+    "Molluscs": (r"molluscs?|mussels?|oysters?|squid|clams?|scallops?", r"mussel|oyster|squid|clam|scallop|octopus|whelk"),
+    "Mustard": (r"mustard", r"mustard"),
+    "Tree nuts": (r"nuts?|almonds?|hazelnuts?|walnuts?|cashews?|pecans?|pistachios?|macadamias?", r"almond|hazelnut|walnut|cashew|pecan|pistachio|macadamia|pesto|praline|marzipan"),
+    "Peanuts": (r"peanuts?|groundnuts?", r"peanut|groundnut|satay"),
+    "Sesame": (r"sesame", r"sesame|tahini"),
+    "Soya": (r"soya?|soy", r"soy|tofu|edamame"),
+    "Sulphur dioxide / sulphites": (r"sulphites?|sulfites?|sulphur dioxide", r"wine|vinegar|dried fruit|sulphite"),
+}
+MAYBE = re.compile(r"\(if\b|\bcheck\b|\bmay\b|\boptional\b", re.I)
+
+
+def split_top_level(text):
+    parts, depth, cur = [], 0, ""
+    for ch in text:
+        depth += ch == "("
+        depth -= ch == ")" and depth > 0
+        if ch in ",;" and depth == 0:
+            parts.append(cur)
+            cur = ""
+        else:
+            cur += ch
+    return [p.strip() for p in parts + [cur] if p.strip()]
+
+
+def read_dishes(text):
+    """Yield (dish name, allergen line, ingredient names) for each dish in the file."""
+    dishes, cur, in_ing = [], None, False
+    for line in text.splitlines():
+        s = line.strip()
+        if line.startswith("# "):
+            cur = {"name": re.sub(r"^\d+\.\s*", "", line[2:].strip()), "allergens": None, "ings": []}
+            dishes.append(cur)
+            in_ing = False
+        elif cur is None:
+            continue
+        elif line.startswith("## "):
+            in_ing = s.lower() == "## ingredients"
+        elif s.startswith("**Allergens:**"):
+            cur["allergens"] = s[len("**Allergens:**"):].strip()
+        elif in_ing and s.startswith("|"):
+            cells = [c.strip() for c in s.strip("|").split("|")]
+            if len(cells) >= 3 and cells[0].lower() != "qty" and not re.fullmatch(r":?-+:?", cells[0]):
+                cur["ings"].append(cells[2])
+    return [d for d in dishes if d["allergens"] is not None]
+
+
+def sheet_rows(dish):
+    status = {}
+    for part in split_top_level(dish["allergens"]):
+        for name, (words, _) in ALLERGENS.items():
+            if re.search(r"\b(?:" + words + r")\b", part, re.I):
+                level = "May contain" if MAYBE.search(part) else "Contains"
+                if status.get(name) != "Contains":
+                    status[name] = level
+    rows = []
+    for name, (_, src) in ALLERGENS.items():
+        found = [i for i in dish["ings"] if re.search(src, i, re.I)]
+        st = status.get(name, "No")
+        source = ", ".join(found) if found and st != "No" else ("bought-in products (e.g. stock cubes, sauces): check labels" if st == "May contain" else "")
+        mark = {"Contains": "**Contains**", "May contain": "*May contain*", "No": "No"}[st]
+        rows.append(f"| {name} | {mark} | {source} |")
+    return rows
+
+
+def main():
+    if len(sys.argv) != 2:
+        print(__doc__)
+        sys.exit(1)
+    recipe = Path(sys.argv[1])
+    if not recipe.is_absolute():
+        recipe = ROOT / recipe
+    dishes = read_dishes(recipe.read_text(encoding="utf-8"))
+    if not dishes:
+        sys.exit(f"No **Allergens:** line found in {recipe.name}")
+    rel = recipe.relative_to(ROOT).as_posix()
+    out = [f"# {recipe.stem}: allergen information", "",
+           f"Recipe: `{rel}`  ",
+           f"Prepared: {date.today():%d/%m/%Y}  ",
+           "Covers the 14 allergens that UK food law requires businesses to declare.", ""]
+    for d in dishes:
+        if len(dishes) > 1:
+            out += [f"## {d['name']}", ""]
+        out += ["| Allergen | Present | Comes from |", "|----------|---------|------------|"] + sheet_rows(d) + [""]
+        out += [f"Recipe allergen line: {d['allergens']}", ""]
+    out += ["## Before serving", "",
+            "- Check the labels of every bought-in product (stock cubes, sauces, bread, pasta): recipes change.",
+            "- Any change to the recipe or a supplier means this sheet must be checked again.",
+            "- Tell guests about cross-contamination risks in the kitchen where relevant.", "",
+            "Checked by: ____________________  Date: ____________", ""]
+    OUT_DIR.mkdir(parents=True, exist_ok=True)
+    target = OUT_DIR / f"{recipe.stem} - Allergens.md"
+    target.write_text("\n".join(out), encoding="utf-8")
+    print(f"Saved {target.relative_to(ROOT)}")
+
+
+if __name__ == "__main__":
+    main()
