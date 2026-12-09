@@ -7,7 +7,7 @@
 **Allergens:** gluten (barley, in the broth mix); may also contain celery, mustard or soya from the vegetable stock (check the label)
 **Tags:** soup, vegetarian, winter
 
-Typed from `Vegetable Broth.docx` (kept beside this file). The original made 2 servings; quantities here are multiplied by 4 to make 8.
+Typed from `Vegetable Broth.docx` (kept beside this file). The original did not say how many it serves; judged at about 2 servings, so quantities here are multiplied by 4 to make 8 (bay leaves rounded to 2 rather than 4).
 
 ## Ingredients
 
