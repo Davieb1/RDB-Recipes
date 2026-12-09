@@ -3,7 +3,7 @@
 (function () {
   "use strict";
   var DATA = window.RDB || { base: 4, dishes: [], prices: {}, allergens: [] };
-  var BASE = DATA.base || 4;
+  var BASE = DATA.base || 8;
   var SCRIPT = document.currentScript && document.currentScript.src;
   var ROOT = SCRIPT ? new URL("../", SCRIPT) : new URL("./", location.href);
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Scale an RDB recipe (written for 4 servings) to any number of servings.
+"""Scale an RDB recipe (written for 8 servings) to any number of servings.
 
 Usage:
     python tools/scale_recipe.py "Sauces/hollandaise.md" 12
@@ -13,7 +13,7 @@ import sys
 from fractions import Fraction
 from pathlib import Path
 
-BASE_SERVINGS = 4
+BASE_SERVINGS = 8
 
 
 def parse_qty(text):

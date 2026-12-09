@@ -29,7 +29,7 @@ DOCS = WEB / "docs"
 SITE = WEB / "site"
 GEN_CONFIG = WEB / "mkdocs.gen.yml"
 PRICES = ROOT / "costing" / "ingredient-prices.csv"
-BASE_SERVINGS = 4
+BASE_SERVINGS = 8
 
 SECTIONS = ["Apps", "Entrees", "Desserts", "Sauces", "Kitchen Documents"]
 BLURB = {
@@ -385,7 +385,7 @@ hide:
 # Prep and shopping list
 
 Enter the covers (portions) for each dish you're making. The list adds everything up, scaled from each
-recipe's 4 servings, and groups it by section.
+recipe's 8 servings, and groups it by section.
 
 <div id="rdb-prep" markdown="0"></div>
 
@@ -468,7 +468,7 @@ The recipes I created at college, plus my kitchen documents, in one place.
 ## Using this site
 
 - **Search**: press <kbd>/</kbd> or use the search box to find any recipe, ingredient or technique.
-- **Change the servings**: every recipe is written for 4. Use the servings box at the top of a recipe and every quantity (and the costing) updates.
+- **Change the servings**: every recipe is written for 8. Use the servings box at the top of a recipe and every quantity (and the costing) updates.
 - **Kitchen mode**: on a recipe, tap a method step to tick it off, and tap a time (e.g. *10 minutes*) to start a timer. **Screen on** stops your phone or tablet going to sleep.
 - **Large text** and **Print**: buttons in the bottom right of every page.
 - **Install on your phone**: open the browser menu and choose **Add to Home screen** (Android) or **Share → Add to Home Screen** (iPhone). Pages you've opened then work without signal.

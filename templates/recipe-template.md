@@ -1,7 +1,7 @@
 # Recipe Name
 
 **Category:** Apps / Entrees / Desserts / Sauces
-**Servings:** 4
+**Servings:** 8
 **Prep time:**
 **Cook time:**
 **Allergens:** (e.g. gluten, milk, egg, nuts, celery, mustard, fish, crustaceans, molluscs, sesame, soya, sulphites, lupin, peanuts)
