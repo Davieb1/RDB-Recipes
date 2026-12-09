@@ -2,9 +2,9 @@
 
 *Culinary Skills Training Series: learn the fundamentals, build classic sauces.*
 
-Typed from the original training chart. The updated chart with these quantities is `The Five Mother Sauces - 4 Servings Chart.png`, kept beside this file.
-The original chart gave ingredients but no amounts. The quantities below are standard classical ones for **4 servings**
-(about 300 ml of sauce, roughly 75 ml per portion; hollandaise about 200 ml). Adjust them to your own college versions if they differ.
+Typed from the original training chart. The updated chart with these quantities is `The Five Mother Sauces - 8 Servings Chart.png`, kept beside this file.
+The original chart gave ingredients but no amounts. The quantities below are standard classical ones for **8 servings**
+(about 600 ml of sauce, roughly 75 ml per portion; hollandaise about 400 ml). Adjust them to your own college versions if they differ.
 
 Scale every sauce at once with:
 `python tools/scale_recipe.py "Sauces/The Five Mother Sauces.md" <servings>`
@@ -16,7 +16,7 @@ Scale every sauce at once with:
 A smooth, creamy white sauce thickened with a roux and milk.
 
 **Category:** Sauces
-**Servings:** 4
+**Servings:** 8
 **Prep time:** 5 min
 **Cook time:** 15 min
 **Allergens:** gluten (wheat), milk
@@ -26,12 +26,12 @@ A smooth, creamy white sauce thickened with a roux and milk.
 
 | Qty | Unit | Ingredient | Notes |
 |-----|------|------------|-------|
-| 30  | g     | Butter | for the roux |
-| 30  | g     | Plain flour | for the roux |
-| 350 | ml    | Whole milk | warmed |
+| 60 | g     | Butter | for the roux |
+| 60 | g     | Plain flour | for the roux |
+| 700 | ml    | Whole milk | warmed |
 |     |       | Salt | to taste |
 |     |       | White pepper | to taste |
-| 1   | pinch | Nutmeg | freshly grated |
+| 2 | pinch | Nutmeg | freshly grated |
 
 ## Method
 
@@ -56,7 +56,7 @@ A smooth, creamy white sauce thickened with a roux and milk.
 A light, delicate sauce made with a light roux and stock.
 
 **Category:** Sauces
-**Servings:** 4
+**Servings:** 8
 **Prep time:** 5 min
 **Cook time:** 20 min
 **Allergens:** gluten (wheat), milk; celery (most stocks contain it, so check yours); fish (if made with fish stock)
@@ -66,9 +66,9 @@ A light, delicate sauce made with a light roux and stock.
 
 | Qty | Unit | Ingredient | Notes |
 |-----|------|------------|-------|
-| 30  | g  | Butter | for the roux |
-| 30  | g  | Plain flour | for the roux |
-| 400 | ml | Chicken, fish or vegetable stock | hot; matches the dish |
+| 60 | g  | Butter | for the roux |
+| 60 | g  | Plain flour | for the roux |
+| 800 | ml | Chicken, fish or vegetable stock | hot; matches the dish |
 |     |    | Salt | to taste |
 |     |    | White pepper | to taste |
 
@@ -95,7 +95,7 @@ A light, delicate sauce made with a light roux and stock.
 A rich, brown sauce made with a dark roux and stock.
 
 **Category:** Sauces
-**Servings:** 4
+**Servings:** 8
 **Prep time:** 15 min
 **Cook time:** 1 hr 30 min
 **Allergens:** gluten (wheat), milk, celery
@@ -105,15 +105,15 @@ A rich, brown sauce made with a dark roux and stock.
 
 | Qty | Unit   | Ingredient | Notes |
 |-----|--------|------------|-------|
-| 30  | g      | Butter | for the roux (dripping is traditional) |
-| 30  | g      | Plain flour | for the roux |
-| 600 | ml     | Brown veal or beef stock | hot; reduces by about half |
-| 40  | g      | Onion | mirepoix, 1 cm dice |
-| 30  | g      | Carrot | mirepoix, 1 cm dice |
-| 20  | g      | Celery | mirepoix, 1 cm dice |
-| 15  | g      | Tomato purée | |
-| 1   | each   | Bay leaf | |
-| 1   | sprig  | Thyme | |
+| 60 | g      | Butter | for the roux (dripping is traditional) |
+| 60 | g      | Plain flour | for the roux |
+| 1200 | ml     | Brown veal or beef stock | hot; reduces by about half |
+| 80 | g      | Onion | mirepoix, 1 cm dice |
+| 60 | g      | Carrot | mirepoix, 1 cm dice |
+| 40 | g      | Celery | mirepoix, 1 cm dice |
+| 30 | g      | Tomato purée | |
+| 2 | each   | Bay leaf | |
+| 2 | sprig  | Thyme | |
 |     |        | Salt and black pepper | to taste |
 
 ## Method
@@ -139,7 +139,7 @@ A rich, brown sauce made with a dark roux and stock.
 A rich emulsion of egg yolks and clarified butter.
 
 **Category:** Sauces
-**Servings:** 4
+**Servings:** 8
 **Prep time:** 10 min
 **Cook time:** 10 min
 **Allergens:** egg, milk
@@ -149,12 +149,12 @@ A rich emulsion of egg yolks and clarified butter.
 
 | Qty | Unit  | Ingredient | Notes |
 |-----|-------|------------|-------|
-| 3   | each  | Egg yolks | large; pasteurised for vulnerable guests |
-| 15  | ml    | Lemon juice | |
-| 15  | ml    | Water | cold |
-| 175 | g     | Butter | clarified and kept warm |
+| 6 | each  | Egg yolks | large; pasteurised for vulnerable guests |
+| 30 | ml    | Lemon juice | |
+| 30 | ml    | Water | cold |
+| 350 | g     | Butter | clarified and kept warm |
 |     |       | Salt | to taste |
-| 1   | pinch | Cayenne pepper | optional |
+| 2 | pinch | Cayenne pepper | optional |
 
 ## Method
 
@@ -179,7 +179,7 @@ A rich emulsion of egg yolks and clarified butter.
 A simple, vibrant tomato sauce.
 
 **Category:** Sauces
-**Servings:** 4
+**Servings:** 8
 **Prep time:** 10 min
 **Cook time:** 30 min
 **Allergens:** milk
@@ -189,12 +189,12 @@ A simple, vibrant tomato sauce.
 
 | Qty | Unit  | Ingredient | Notes |
 |-----|-------|------------|-------|
-| 20  | g     | Butter | |
-| 75  | g     | Onion | finely diced |
-| 400 | g     | Chopped tomatoes | tinned (or use about 25% more fresh, skinned and deseeded) |
-| 5   | g     | Caster sugar | |
-| 1   | each  | Bay leaf | |
-| 1   | sprig | Thyme or basil | |
+| 40 | g     | Butter | |
+| 150 | g     | Onion | finely diced |
+| 800 | g     | Chopped tomatoes | tinned (or use about 25% more fresh, skinned and deseeded) |
+| 10 | g     | Caster sugar | |
+| 2 | each  | Bay leaf | |
+| 2 | sprig | Thyme or basil | |
 |     |       | Salt and black pepper | to taste |
 
 ## Method
