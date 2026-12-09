@@ -67,6 +67,9 @@ def main():
         target.write_text(result, encoding="utf-8")
         print(f"Saved {target}")
     else:
+        # Windows consoles default to an old character set: print accents and symbols safely
+        if hasattr(sys.stdout, "reconfigure"):
+            sys.stdout.reconfigure(encoding="utf-8", errors="replace")
         print(result)
 
 
