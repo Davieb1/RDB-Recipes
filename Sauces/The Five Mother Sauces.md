@@ -44,6 +44,27 @@ A smooth, creamy white sauce thickened with a roux and milk.
 
 - Classic uses: lasagne, cauliflower cheese, moussaka, gratin.
 
+## Allergen chart
+
+The 14 allergens for this dish. Full sheet: `Kitchen Documents/Allergens/The Five Mother Sauces - Allergens.md`.
+
+| Allergen | Present | Comes from |
+|----------|---------|------------|
+| Celery | No |  |
+| Cereals containing gluten | **Contains** | Plain flour |
+| Crustaceans | No |  |
+| Eggs | No |  |
+| Fish | No |  |
+| Lupin | No |  |
+| Milk | **Contains** | Butter, Whole milk |
+| Molluscs | No |  |
+| Mustard | No |  |
+| Tree nuts | No |  |
+| Peanuts | No |  |
+| Sesame | No |  |
+| Soya | No |  |
+| Sulphur dioxide / sulphites | No |  |
+
 ## Chef's Notes
 
 - Critical control points: hold hot at 63°C or above. To store, cool to below 8°C within 90 minutes (aim for 5°C) and reheat to 75°C or above (82°C in Scotland).
@@ -82,6 +103,27 @@ A light, delicate sauce made with a light roux and stock.
 ## Service / Plating
 
 - Classic uses: poached fish, chicken, vegetables.
+
+## Allergen chart
+
+The 14 allergens for this dish. Full sheet: `Kitchen Documents/Allergens/The Five Mother Sauces - Allergens.md`.
+
+| Allergen | Present | Comes from |
+|----------|---------|------------|
+| Celery | *May contain* | Chicken, fish or vegetable stock |
+| Cereals containing gluten | **Contains** | Plain flour |
+| Crustaceans | No |  |
+| Eggs | No |  |
+| Fish | *May contain* | Chicken, fish or vegetable stock |
+| Lupin | No |  |
+| Milk | **Contains** | Butter |
+| Molluscs | No |  |
+| Mustard | No |  |
+| Tree nuts | No |  |
+| Peanuts | No |  |
+| Sesame | No |  |
+| Soya | No |  |
+| Sulphur dioxide / sulphites | No |  |
 
 ## Chef's Notes
 
@@ -127,6 +169,27 @@ A rich, brown sauce made with a dark roux and stock.
 
 - Classic uses: beef, game, rich dishes; the base for demi-glace.
 
+## Allergen chart
+
+The 14 allergens for this dish. Full sheet: `Kitchen Documents/Allergens/The Five Mother Sauces - Allergens.md`.
+
+| Allergen | Present | Comes from |
+|----------|---------|------------|
+| Celery | **Contains** | Brown veal or beef stock, Celery |
+| Cereals containing gluten | **Contains** | Plain flour |
+| Crustaceans | No |  |
+| Eggs | No |  |
+| Fish | No |  |
+| Lupin | No |  |
+| Milk | **Contains** | Butter |
+| Molluscs | No |  |
+| Mustard | No |  |
+| Tree nuts | No |  |
+| Peanuts | No |  |
+| Sesame | No |  |
+| Soya | No |  |
+| Sulphur dioxide / sulphites | No |  |
+
 ## Chef's Notes
 
 - Critical control points: hold hot at 63°C or above. To store, cool to below 8°C within 90 minutes (aim for 5°C) and reheat to 75°C or above (82°C in Scotland).
@@ -166,6 +229,27 @@ A rich emulsion of egg yolks and clarified butter.
 ## Service / Plating
 
 - Classic uses: eggs Benedict, asparagus, fish, vegetables.
+
+## Allergen chart
+
+The 14 allergens for this dish. Full sheet: `Kitchen Documents/Allergens/The Five Mother Sauces - Allergens.md`.
+
+| Allergen | Present | Comes from |
+|----------|---------|------------|
+| Celery | No |  |
+| Cereals containing gluten | No |  |
+| Crustaceans | No |  |
+| Eggs | **Contains** | Egg yolks |
+| Fish | No |  |
+| Lupin | No |  |
+| Milk | **Contains** | Butter |
+| Molluscs | No |  |
+| Mustard | No |  |
+| Tree nuts | No |  |
+| Peanuts | No |  |
+| Sesame | No |  |
+| Soya | No |  |
+| Sulphur dioxide / sulphites | No |  |
 
 ## Chef's Notes
 
@@ -207,6 +291,27 @@ A simple, vibrant tomato sauce.
 ## Service / Plating
 
 - Classic uses: meat, fish, vegetables, pasta.
+
+## Allergen chart
+
+The 14 allergens for this dish. Full sheet: `Kitchen Documents/Allergens/The Five Mother Sauces - Allergens.md`.
+
+| Allergen | Present | Comes from |
+|----------|---------|------------|
+| Celery | No |  |
+| Cereals containing gluten | No |  |
+| Crustaceans | No |  |
+| Eggs | No |  |
+| Fish | No |  |
+| Lupin | No |  |
+| Milk | **Contains** | Butter |
+| Molluscs | No |  |
+| Mustard | No |  |
+| Tree nuts | No |  |
+| Peanuts | No |  |
+| Sesame | No |  |
+| Soya | No |  |
+| Sulphur dioxide / sulphites | No |  |
 
 ## Chef's Notes
 
