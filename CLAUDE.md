@@ -29,6 +29,11 @@ This folder (on the Desktop as "RDB-Recipes") is synced to https://github.com/Da
 
 ## 3. Recipe rules
 - Every recipe is written for **8 servings** (the college "Chef Night" standard), using `templates/recipe-template.md`.
+- **Standing rule for servings (always 8):**
+  - If the original states its servings, convert the quantities to 8.
+  - If the original does **not** say how many it serves, judge the yield from the amounts (e.g. 400 ml of stock for a soup is about 2 portions), scale to 8, and say in the recipe what you assumed (e.g. "The original made about 2 servings; quantities here are multiplied by 4 to make 8."). Do not hold the recipe back or ask: push it.
+  - **Exception: batch items** such as ice cream, sorbet, stocks, doughs and pastes. Keep the quantities as written as one full batch, set Servings to 8, and add a note that it is a full batch that can be used across more than one service.
+  - Things that don't scale evenly (bay leaves, spices, raising agents, gelatine) can be rounded sensibly; say so in the recipe.
 - Quantities go in the Ingredients table so they can be scaled with:
   `python tools/scale_recipe.py "<recipe file>" <servings>`
 - Allergens must be listed.
@@ -60,7 +65,7 @@ For every file I put in `New Content/`:
 3. Make the allergen document and chart for each new recipe: `python tools/allergen_sheet.py "<recipe file>" --into-recipe`. This saves `Kitchen Documents/Allergens/<recipe name> - Allergens.md` and adds the same "Allergen chart" section into the recipe itself. Read both through and correct them if needed.
 4. Move (not copy) the file out of `New Content/`, so the inbox ends up empty.
 5. Commit and push (one commit per recipe, including its original and allergen document), which updates the website.
-If anything is unclear (servings not stated, missing amounts, which folder), type it up but do not push it: ask me first. If a file is still open in Word or another app, wait for the next check.
+If servings are not stated, follow the standing rule for servings in section 3 and push. If anything else is unclear (missing amounts, unreadable text, which folder), type it up but do not push it: ask me first. If a file is still open in Word or another app, wait for the next check.
 
 ## 6. Commits
 One clear message per change, e.g. "Add beurre blanc (Sauces)".
