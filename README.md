@@ -6,6 +6,7 @@ The recipes I wrote at college, plus my kitchen reference documents, kept in one
 
 | Folder | What goes in it |
 |--------|-----------------|
+| `New Content/` | Inbox: drop new recipes and documents here; they're typed up and filed automatically |
 | `Apps/` | Appetisers / starters |
 | `Entrees/` | Main courses |
 | `Desserts/` | Desserts and pastry |
@@ -15,7 +16,7 @@ The recipes I wrote at college, plus my kitchen reference documents, kept in one
 | `Kitchen Documents/Allergens/` | Allergen matrices and the 14 allergens |
 | `Kitchen Documents/Food Safety & Hygiene/` | Cleaning schedules, temperature records, hygiene |
 | `templates/` | Blank recipe template |
-| `tools/` | Recipe scaling tool |
+| `tools/` | Recipe scaling tool and allergen document maker |
 | `costing/` | Ingredient prices for recipe costing |
 | `website/` | Builds the private recipe website (no recipes go here) |
 
@@ -34,6 +35,16 @@ python tools/scale_recipe.py "Sauces/hollandaise.md" 20
 ```
 
 Add `--save` to keep a copy (e.g. `hollandaise-20-servings.md`).
+
+## Allergen documents
+
+Every recipe gets its own allergen document covering the 14 allergens:
+
+```bash
+python tools/allergen_sheet.py "Apps/Minestrone Soup.md"
+```
+
+This saves `Kitchen Documents/Allergens/Minestrone Soup - Allergens.md`.
 
 Note: seasoning, raising agents (baking powder, yeast) and gelatine don't
 always scale exactly. Taste and adjust when scaling up a lot.
