@@ -3,6 +3,10 @@
 
 Usage:
     python tools/allergen_sheet.py "Apps/Minestrone Soup.md"
+    python tools/allergen_sheet.py "Apps/Minestrone Soup.md" --into-recipe
+
+With --into-recipe the same chart is also written into the recipe itself, as an
+"## Allergen chart" section just before "## Chef's Notes" (replacing any earlier one).
 
 Writes "Kitchen Documents/Allergens/<recipe name> - Allergens.md" (one section per dish
 if the recipe file holds several). Each allergen is marked Contains / May contain / No,
@@ -91,11 +95,32 @@ def sheet_rows(dish):
     return rows
 
 
+def add_to_recipe(recipe, dishes):
+    """Write (or replace) an '## Allergen chart' section in the recipe file."""
+    lines = recipe.read_text(encoding="utf-8").splitlines()
+    # remove an earlier chart section
+    if "## Allergen chart" in lines:
+        start = lines.index("## Allergen chart")
+        end = next((i for i in range(start + 1, len(lines)) if lines[i].startswith(("## ", "# "))), len(lines))
+        del lines[start:end]
+    chart = ["## Allergen chart", "",
+             f"The 14 allergens for this recipe. Full sheet: `Kitchen Documents/Allergens/{recipe.stem} - Allergens.md`.", ""]
+    for d in dishes:
+        if len(dishes) > 1:
+            chart += [f"### {d['name']}", ""]
+        chart += ["| Allergen | Present | Comes from |", "|----------|---------|------------|"] + sheet_rows(d) + [""]
+    at = next((i for i, l in enumerate(lines) if l.strip() == "## Chef's Notes"), len(lines))
+    lines[at:at] = chart
+    recipe.write_text("\n".join(lines).rstrip() + "\n", encoding="utf-8")
+    print(f"Added allergen chart to {recipe.relative_to(ROOT)}")
+
+
 def main():
-    if len(sys.argv) != 2:
+    args = [a for a in sys.argv[1:] if a != "--into-recipe"]
+    if len(args) != 1:
         print(__doc__)
         sys.exit(1)
-    recipe = Path(sys.argv[1])
+    recipe = Path(args[0])
     if not recipe.is_absolute():
         recipe = ROOT / recipe
     dishes = read_dishes(recipe.read_text(encoding="utf-8"))
@@ -120,6 +145,8 @@ def main():
     target = OUT_DIR / f"{recipe.stem} - Allergens.md"
     target.write_text("\n".join(out), encoding="utf-8")
     print(f"Saved {target.relative_to(ROOT)}")
+    if "--into-recipe" in sys.argv:
+        add_to_recipe(recipe, dishes)
 
 
 if __name__ == "__main__":
