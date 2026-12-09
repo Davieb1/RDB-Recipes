@@ -96,23 +96,38 @@ def sheet_rows(dish):
 
 
 def add_to_recipe(recipe, dishes):
-    """Write (or replace) an '## Allergen chart' section in the recipe file."""
+    """Write (or replace) an '## Allergen chart' section inside every dish of the recipe file.
+
+    Each chart goes just before that dish's '## Chef's Notes' (or at the end of the dish
+    if it has none), so a file holding several dishes gets one chart per dish."""
     lines = recipe.read_text(encoding="utf-8").splitlines()
-    # remove an earlier chart section
-    if "## Allergen chart" in lines:
+    # remove every earlier chart section
+    while "## Allergen chart" in lines:
         start = lines.index("## Allergen chart")
-        end = next((i for i in range(start + 1, len(lines)) if lines[i].startswith(("## ", "# "))), len(lines))
+        end = next((i for i in range(start + 1, len(lines)) if lines[i].startswith(("## ", "# ", "---"))), len(lines))
         del lines[start:end]
-    chart = ["## Allergen chart", "",
-             f"The 14 allergens for this recipe. Full sheet: `Kitchen Documents/Allergens/{recipe.stem} - Allergens.md`.", ""]
-    for d in dishes:
-        if len(dishes) > 1:
-            chart += [f"### {d['name']}", ""]
-        chart += ["| Allergen | Present | Comes from |", "|----------|---------|------------|"] + sheet_rows(d) + [""]
-    at = next((i for i, l in enumerate(lines) if l.strip() == "## Chef's Notes"), len(lines))
-    lines[at:at] = chart
+    sheet = f"`Kitchen Documents/Allergens/{recipe.stem} - Allergens.md`"
+    by_name = {d["name"]: d for d in dishes}
+    # dish sections: each '# ' heading up to the next '# ' heading
+    heads = [i for i, l in enumerate(lines) if l.startswith("# ")] + [len(lines)]
+    added = 0
+    for start, end in reversed(list(zip(heads, heads[1:]))):
+        d = by_name.get(re.sub(r"^\d+\.\s*", "", lines[start][2:].strip()))
+        if not d:
+            continue
+        chart = ["## Allergen chart", "",
+                 f"The 14 allergens for this {'dish' if len(dishes) > 1 else 'recipe'}. Full sheet: {sheet}.", "",
+                 "| Allergen | Present | Comes from |", "|----------|---------|------------|"] + sheet_rows(d) + [""]
+        at = next((i for i in range(start, end) if lines[i].strip() == "## Chef's Notes"), None)
+        if at is None:  # no Chef's Notes: put it at the end of the dish, before any '---' divider
+            at = end
+            while at > start and lines[at - 1].strip() in ("", "---"):
+                at -= 1
+            chart = [""] + chart
+        lines[at:at] = chart
+        added += 1
     recipe.write_text("\n".join(lines).rstrip() + "\n", encoding="utf-8")
-    print(f"Added allergen chart to {recipe.relative_to(ROOT)}")
+    print(f"Added {added} allergen chart{'s' if added != 1 else ''} to {recipe.relative_to(ROOT)}")
 
 
 def main():
