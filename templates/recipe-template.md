@@ -25,6 +25,10 @@
 
 -
 
+## Allergen chart
+
+(Required. Added by `python tools/allergen_sheet.py "<recipe file>" --into-recipe`, which replaces this section.)
+
 ## Chef's Notes
 
 - Photo (optional): save a picture of the finished dish beside this file, named "<recipe file name> - photo.jpg".
