@@ -22,13 +22,13 @@ The recipes I wrote at college, plus my kitchen reference documents, kept in one
 
 ## Servings rule
 
-**Every recipe is written for 4 servings.** Write each new recipe using
+**Every recipe is written for 8 servings** (the college "Chef Night" standard). Write each new recipe using
 `templates/recipe-template.md`, and put the ingredient quantities in the
 table so they can be scaled.
 
 ## Scaling a recipe
 
-Scale any recipe from 4 servings to however many you need:
+Scale any recipe from 8 servings to however many you need:
 
 ```bash
 python tools/scale_recipe.py "Sauces/hollandaise.md" 20
@@ -41,10 +41,10 @@ Add `--save` to keep a copy (e.g. `hollandaise-20-servings.md`).
 Every recipe gets its own allergen document covering the 14 allergens:
 
 ```bash
-python tools/allergen_sheet.py "Apps/Minestrone Soup.md"
+python tools/allergen_sheet.py "Apps/Minestrone Soup.md" --into-recipe
 ```
 
-This saves `Kitchen Documents/Allergens/Minestrone Soup - Allergens.md`.
+This saves `Kitchen Documents/Allergens/Minestrone Soup - Allergens.md` and, with `--into-recipe`, adds the same allergen chart into the recipe itself.
 
 Note: seasoning, raising agents (baking powder, yeast) and gelatine don't
 always scale exactly. Taste and adjust when scaling up a lot.

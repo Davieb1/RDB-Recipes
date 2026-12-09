@@ -28,18 +28,18 @@ This folder (on the Desktop as "RDB-Recipes") is synced to https://github.com/Da
 - website/ (builds the private recipe website from the folders above; no recipes go here. Its build output, website/docs and website/site, is not committed)
 
 ## 3. Recipe rules
-- Every recipe is written for **4 servings**, using `templates/recipe-template.md`.
+- Every recipe is written for **8 servings** (the college "Chef Night" standard), using `templates/recipe-template.md`.
 - Quantities go in the Ingredients table so they can be scaled with:
   `python tools/scale_recipe.py "<recipe file>" <servings>`
-- Allergens must be listed, and every new recipe gets an allergen document in `Kitchen Documents/Allergens/` (made with `tools/allergen_sheet.py`).
+- Allergens must be listed. Every new recipe gets an allergen document in `Kitchen Documents/Allergens/` and the same allergen chart inside the recipe (both made with `tools/allergen_sheet.py --into-recipe`).
 - Tags are optional (`**Tags:**` line). A finished-dish photo is optional; name it `<recipe file name> - photo.jpg` and keep it beside the recipe.
 - New ingredients can be priced in `costing/ingredient-prices.csv` (spelled as in the recipe). Missing prices are not an error.
-- If I add a photo, scan, PDF or Word file of a recipe, type it into the template (converted to 4 servings if needed), save it in the right folder, and keep the original beside it.
+- If I add a photo, scan, PDF or Word file of a recipe, type it into the template (converted to 8 servings if needed), save it in the right folder, and keep the original beside it.
 
 ## 4. What "correct" means
 - It is in the right folder: `Apps/`, `Entrees/`, `Desserts/`, `Sauces/`, or the
   matching subfolder of `Kitchen Documents/`.
-- Recipes are written for **4 servings** and follow `templates/recipe-template.md`,
+- Recipes are written for **8 servings** and follow `templates/recipe-template.md`,
   with quantities in the Ingredients table so `tools/scale_recipe.py` can scale them.
   Original scans/photos/PDFs of a recipe may sit alongside the typed version.
 - Allergens are listed.
@@ -50,13 +50,13 @@ This folder (on the Desktop as "RDB-Recipes") is synced to https://github.com/Da
 ## 5. Ongoing job: check and push automatically
 Start this loop:
 
-/loop 1h Check the RDB-Recipes folder on my Desktop for new or changed files. Run `git pull` first. Process everything in `New Content/` as below, then check any other new or changed files the same way. For each one, check it is correct using CLAUDE.md: right folder, 4 servings, template format, allergens listed, nothing personal or junk. Commit and push correct files to GitHub `main`, one clear commit message each (e.g. "Add beurre blanc (Sauces)"); the website rebuilds itself from the push. Do not push anything incorrect. Tell me what is wrong, or fix it if the fix is obvious and tell me what you changed.
+/loop 1h Check the RDB-Recipes folder on my Desktop for new or changed files. Run `git pull` first. Process everything in `New Content/` as below, then check any other new or changed files the same way. For each one, check it is correct using CLAUDE.md: right folder, 8 servings, template format, allergens listed, nothing personal or junk. Commit and push correct files to GitHub `main`, one clear commit message each (e.g. "Add beurre blanc (Sauces)"); the website rebuilds itself from the push. Do not push anything incorrect. Tell me what is wrong, or fix it if the fix is obvious and tell me what you changed.
 
 ### New Content inbox
 For every file I put in `New Content/`:
 1. Work out what it is (recipe or kitchen document) and which folder it belongs in (`Apps/`, `Entrees/`, `Desserts/`, `Sauces/`, or the right `Kitchen Documents/` subfolder).
-2. Recipes: type it into `templates/recipe-template.md` (converted to 4 servings), list the allergens, and save it in that folder with the original (photo, scan, PDF, Word) beside it. Kitchen documents: move them to the right subfolder.
-3. Make the allergen document for each new recipe: `python tools/allergen_sheet.py "<recipe file>"`, which saves `Kitchen Documents/Allergens/<recipe name> - Allergens.md`. Read it through and correct it if needed.
+2. Recipes: type it into `templates/recipe-template.md` (converted to 8 servings), list the allergens, and save it in that folder with the original (photo, scan, PDF, Word) beside it. Kitchen documents: move them to the right subfolder.
+3. Make the allergen document and chart for each new recipe: `python tools/allergen_sheet.py "<recipe file>" --into-recipe`. This saves `Kitchen Documents/Allergens/<recipe name> - Allergens.md` and adds the same "Allergen chart" section into the recipe itself. Read both through and correct them if needed. (Recipes added before 9 Dec 2026 have the separate document only; leave them as they are.)
 4. Move (not copy) the file out of `New Content/`, so the inbox ends up empty.
 5. Commit and push (one commit per recipe, including its original and allergen document), which updates the website.
 If anything is unclear (servings not stated, missing amounts, which folder), type it up but do not push it: ask me first. If a file is still open in Word or another app, wait for the next check.
