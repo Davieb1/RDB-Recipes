@@ -39,6 +39,27 @@ Typed from `Minestrone Soup.docx` (kept beside this file). The original made 2 s
 
 - Garnish: (to be added)
 
+## Allergen chart
+
+The 14 allergens for this recipe. Full sheet: `Kitchen Documents/Allergens/Minestrone Soup - Allergens.md`.
+
+| Allergen | Present | Comes from |
+|----------|---------|------------|
+| Celery | **Contains** | Celery stick, Vegetable or chicken stock |
+| Cereals containing gluten | **Contains** | Dried spaghetti |
+| Crustaceans | No |  |
+| Eggs | No |  |
+| Fish | No |  |
+| Lupin | No |  |
+| Milk | *May contain* | bought-in products (e.g. stock cubes, sauces): check labels |
+| Molluscs | No |  |
+| Mustard | *May contain* | bought-in products (e.g. stock cubes, sauces): check labels |
+| Tree nuts | No |  |
+| Peanuts | No |  |
+| Sesame | No |  |
+| Soya | *May contain* | bought-in products (e.g. stock cubes, sauces): check labels |
+| Sulphur dioxide / sulphites | No |  |
+
 ## Chef's Notes
 
 - Critical control points: hold hot at 63°C or above. To store, cool to below 8°C within 90 minutes (aim for 5°C) and reheat to 75°C or above (82°C in Scotland).
