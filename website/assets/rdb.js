@@ -58,7 +58,7 @@
     var f = servings / BASE, total = 0, missing = [], estimate = false;
     d.ingredients.forEach(function (ing) {
       var c = lineCost(ing, f);
-      if (c.missing) missing.push(ing.n);
+      if (c.missing) { if (missing.indexOf(ing.n) < 0) missing.push(ing.n); }
       else if (!c.skip) { total += c.cost; if (c.estimate) estimate = true; }
     });
     return { total: total, missing: missing, estimate: estimate };
@@ -101,12 +101,22 @@
     var input = $("input", box), note = $(".rdb-note", box);
 
     // Costing under each Ingredients table, matched to the dishes on this page in order.
-    var dishes = pageDishes(), costBoxes = [];
-    tables.forEach(function (t, i) {
+    // A dish can have several ingredient tables (e.g. pastry, cream, filling): group the
+    // tables by the dish heading (h1) they sit under, and put one costing box after the
+    // last table of each dish.
+    var dishes = pageDishes(), costBoxes = [], groups = [], lastHead = null;
+    var heads = $$("h1", article);
+    tables.forEach(function (t) {
+      var head = null;
+      heads.forEach(function (h) { if (h.compareDocumentPosition(t) & Node.DOCUMENT_POSITION_FOLLOWING) head = h; });
+      if (head !== lastHead || !groups.length) { groups.push([]); lastHead = head; }
+      groups[groups.length - 1].push(t);
+    });
+    groups.forEach(function (g, i) {
       var d = dishes[i];
       if (!d) return;
-      var c = el("div", { class: "rdb-cost" });
-      t.parentNode.insertBefore(c, t.nextSibling);
+      var last = g[g.length - 1], c = el("div", { class: "rdb-cost" });
+      last.parentNode.insertBefore(c, last.nextSibling);
       costBoxes.push({ box: c, dish: d });
     });
     var gp = store("rdb-gp") || 70;
