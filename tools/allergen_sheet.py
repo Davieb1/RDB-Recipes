@@ -25,14 +25,14 @@ OUT_DIR = ROOT / "Kitchen Documents" / "Allergens"
 ALLERGENS = {
     "Celery": (r"celery|celeriac", r"celery|celeriac|stock|bouillon|gravy"),
     "Cereals containing gluten": (r"gluten|wheat|barley|rye|oats|spelt",
-                                  r"flour|spaghetti|pasta|noodle|bread|crumb|couscous|semolina|barley|rye|oat|spelt|pastry|stock cube|roux|beer|broth mix|soup mix"),
+                                  r"flour|spaghetti|pasta|noodle|bread|crumb|couscous|semolina|barley|rye|oat|spelt|pastry|stock cube|roux|beer|broth mix|soup mix|curry powder"),
     "Crustaceans": (r"crustaceans?|prawns?|shrimps?|crabs?|lobsters?|langoustines?", r"prawn|shrimp|crab|lobster|langoustine|crayfish"),
     "Eggs": (r"eggs?", r"egg|mayonnaise|meringue|hollandaise|aioli"),
     "Fish": (r"fish|anchov(?:y|ies)", r"fish|anchov|salmon|cod|haddock|tuna|worcestershire"),
     "Lupin": (r"lupin", r"lupin"),
-    "Milk": (r"milk|dairy|butter|cream|cheese", r"milk|butter|cream|cheese|yoghurt|yogurt|parmesan|crème|ghee"),
+    "Milk": (r"milk|dairy|butter|cream|cheese", r"(?<!coconut )milk|butter|(?<!coconut )cream|cheese|yoghurt|yogurt|parmesan|crème|ghee"),
     "Molluscs": (r"molluscs?|mussels?|oysters?|squid|clams?|scallops?", r"mussel|oyster|squid|clam|scallop|octopus|whelk"),
-    "Mustard": (r"mustard", r"mustard"),
+    "Mustard": (r"mustard", r"mustard|curry powder"),
     "Tree nuts": (r"nuts?|almonds?|hazelnuts?|walnuts?|cashews?|pecans?|pistachios?|macadamias?", r"almond|hazelnut|walnut|cashew|pecan|pistachio|macadamia|pesto|praline|marzipan"),
     "Peanuts": (r"peanuts?|groundnuts?", r"peanut|groundnut|satay"),
     "Sesame": (r"sesame", r"sesame|tahini"),
@@ -87,7 +87,7 @@ def sheet_rows(dish):
                     status[name] = level
     rows = []
     for name, (_, src) in ALLERGENS.items():
-        found = [i for i in dish["ings"] if re.search(src, i, re.I)]
+        found = list(dict.fromkeys(i for i in dish["ings"] if re.search(src, i, re.I)))
         st = status.get(name, "No")
         source = ", ".join(found) if found and st != "No" else ("bought-in products (e.g. stock cubes, sauces): check labels" if st == "May contain" else "")
         mark = {"Contains": "**Contains**", "May contain": "*May contain*", "No": "No"}[st]
@@ -158,8 +158,14 @@ def main():
             "Checked by: ____________________  Date: ____________", ""]
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     target = OUT_DIR / f"{recipe.stem} - Allergens.md"
-    target.write_text("\n".join(out), encoding="utf-8")
-    print(f"Saved {target.relative_to(ROOT)}")
+    new_text = "\n".join(out)
+    def body(t):  # everything except the "Prepared:" date line
+        return [l for l in t.splitlines() if not l.startswith("Prepared:")]
+    if target.exists() and body(target.read_text(encoding="utf-8")) == body(new_text):
+        print(f"Unchanged {target.relative_to(ROOT)}")
+    else:
+        target.write_text(new_text, encoding="utf-8")
+        print(f"Saved {target.relative_to(ROOT)}")
     if "--into-recipe" in sys.argv:
         add_to_recipe(recipe, dishes)
 
