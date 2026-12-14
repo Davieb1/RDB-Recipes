@@ -23,20 +23,20 @@ OUT_DIR = ROOT / "Kitchen Documents" / "Allergens"
 
 # allergen: (words in the Allergens line, words in ingredient names that are a likely source)
 ALLERGENS = {
-    "Celery": (r"celery|celeriac", r"celery|celeriac|stock|bouillon|gravy"),
+    "Celery": (r"celery|celeriac", r"celery|celeriac|stock|bouillon|gravy|tomato juice"),
     "Cereals containing gluten": (r"gluten|wheat|barley|rye|oats|spelt",
-                                  r"flour|spaghetti|pasta|noodle|bread|crumb|couscous|semolina|barley|rye|oat|spelt|pastry|stock cube|roux|beer|broth mix|soup mix|curry powder"),
+                                  r"(?<!rice )(?<!gluten-free )flour|spaghetti|pasta|noodle|bread|crumb|couscous|semolina|barley|rye|oat|spelt|pastry|stock cube|roux|beer|broth mix|soup mix|curry powder"),
     "Crustaceans": (r"crustaceans?|prawns?|shrimps?|crabs?|lobsters?|langoustines?", r"prawn|shrimp|crab|lobster|langoustine|crayfish"),
     "Eggs": (r"eggs?", r"egg|mayonnaise|meringue|hollandaise|aioli"),
     "Fish": (r"fish|anchov(?:y|ies)", r"fish|anchov|salmon|cod|haddock|tuna|worcestershire"),
     "Lupin": (r"lupin", r"lupin"),
-    "Milk": (r"milk|dairy|butter|cream|cheese", r"(?<!coconut )milk|butter|(?<!coconut )cream|cheese|yoghurt|yogurt|parmesan|crème|ghee"),
+    "Milk": (r"milk|dairy|butter|cream|cheese", r"(?<!coconut )milk|butter|(?<!coconut )cream|cheese|yoghurt|yogurt|parmesan|crème|ghee|chocolate"),
     "Molluscs": (r"molluscs?|mussels?|oysters?|squid|clams?|scallops?", r"mussel|oyster|squid|clam|scallop|octopus|whelk"),
     "Mustard": (r"mustard", r"mustard|curry powder"),
-    "Tree nuts": (r"nuts?|almonds?|hazelnuts?|walnuts?|cashews?|pecans?|pistachios?|macadamias?", r"almond|hazelnut|walnut|cashew|pecan|pistachio|macadamia|pesto|praline|marzipan"),
+    "Tree nuts": (r"nuts?|almonds?|hazelnuts?|walnuts?|cashews?|pecans?|pistachios?|macadamias?", r"almond|hazelnut|walnut|cashew|pecan|pistachio|macadamia|pesto|praline|marzipan|chocolate"),
     "Peanuts": (r"peanuts?|groundnuts?", r"peanut|groundnut|satay"),
     "Sesame": (r"sesame", r"sesame|tahini"),
-    "Soya": (r"soya?|soy", r"soy|tofu|edamame"),
+    "Soya": (r"soya?|soy", r"soy|tofu|edamame|chocolate|lecithin"),
     "Sulphur dioxide / sulphites": (r"sulphites?|sulfites?|sulphur dioxide", r"wine|vinegar|dried fruit|sulphite"),
 }
 MAYBE = re.compile(r"\(if\b|\bcheck\b|\bmay\b|\boptional\b", re.I)
