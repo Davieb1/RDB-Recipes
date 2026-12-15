@@ -263,7 +263,8 @@ def build_folder(folder, rel, section, dishes, depth=0):
         lines += ["## Recipes and documents" if depth == 0 else "## Documents", "",
                   '<div class="rdb-cards" markdown="0">']
         for title, path, photo, n in pages:
-            img = f'<img src="{html.escape(quote(photo))}" alt="">' if photo else ""
+            img = (f'<img src="{html.escape(quote(photo))}" alt="">' if photo
+                   else f'<span class="rdb-mono" aria-hidden="true">{html.escape(title[:1])}</span>' if n else "")
             extra = f"{n} dish{'es' if n != 1 else ''}" if n else "Reference document"
             lines.append(f'<a class="rdb-card" href="{html.escape(quote(Path(path).name.replace(".md", ".html")))}">'
                          f'{img}<b>{html.escape(title)}</b><em>{extra}</em></a>')
@@ -434,46 +435,67 @@ Tick tags to narrow the list. Dishes must match every tag you tick. Dietary tags
 def write_home(dishes):
     def count(section):
         return len([p for p in (DOCS / section).rglob("*.md") if p.name != "index.md"])
-    cards = "\n".join(
-        f'<a class="rdb-card" href="{quote(s)}/index.html"><b>{s}</b><span>{BLURB[s]}</span>'
-        f'<em>{count(s)} {"item" if count(s) == 1 else "items"}</em></a>' for s in SECTIONS)
+    cards = []
+    for s in SECTIONS:
+        n = count(s)
+        noun = ("document" if s == "Kitchen Documents" else "recipe") + ("" if n == 1 else "s")
+        cards.append(f'<a class="rdb-card rdb-card-section" href="{quote(s)}/index.html">'
+                     f'<span class="rdb-num">{n:02d}</span><b>{s}</b><span>{BLURB[s]}</span>'
+                     f'<em>{n} {noun}</em></a>')
     tools = [
-        ("allergens.html", "Allergen finder", "Find dishes that are safe for a guest's allergies.", "rdb-card-alt"),
-        ("allergen-matrix.html", "Allergen matrix", "The 14 allergens for every dish, ready to print.", "rdb-card-alt"),
-        ("prep-list.html", "Prep and shopping list", "Pick dishes and covers, get one combined list.", "rdb-card-tool"),
-        ("costing.html", "Recipe costing", "Cost per portion and selling price at your GP.", "rdb-card-tool"),
-        ("tags.html", "Browse by tag", "Vegetarian, gluten-free, technique and more.", "rdb-card-tool"),
+        ("allergens.html", "Allergen finder", "Find the dishes that are safe for a guest's allergies.", True),
+        ("allergen-matrix.html", "Allergen matrix", "All 14 allergens for every dish on one sheet, ready to print.", True),
+        ("prep-list.html", "Prep and shopping list", "Pick dishes and covers, and get one combined list.", False),
+        ("costing.html", "Recipe costing", "Cost per portion, and the selling price at your GP.", False),
+        ("tags.html", "Browse by tag", "Vegetarian, gluten-free, technique and more.", False),
     ]
-    tool_cards = "\n".join(f'<a class="rdb-card {c}" href="{h}"><b>{t}</b><span>{s}</span></a>' for h, t, s, c in tools)
+    menu = "\n".join(
+        f'<a class="rdb-menu-item{" rdb-menu-item-alert" if alert else ""}" href="{h}"><b>{t}</b><i></i>'
+        f'<span class="rdb-go">Open</span><small>{d}</small></a>' for h, t, d, alert in tools)
+    recipes = sum(count(s) for s in SECTIONS if s != "Kitchen Documents")
+    search_icon = ('<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5'
+                   '-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5Z"/></svg>')
     (DOCS / "index.md").write_text(f"""---
+title: Home
 hide:
   - navigation
   - toc
 ---
 
-# RDB Recipes
-
-The recipes I created at college, plus my kitchen documents, in one place.
-
-<div class="rdb-cards" markdown="0">
-{cards}
+<div class="rdb-home-hero" markdown="0">
+<span class="rdb-eyebrow">Chef Night &middot; Recipe book</span>
+<h1>RDB Recipes</h1>
+<p>The recipes I created at college, plus my kitchen documents, in one place. Every dish is written for 8 covers.</p>
+<label class="rdb-hero-search" for="__search">{search_icon}<span>Search recipes, ingredients or techniques</span><kbd>/</kbd></label>
+<div class="rdb-stats">
+<div><b>{recipes}</b><span>Recipes</span></div>
+<div><b>{len(dishes)}</b><span>Dishes</span></div>
+<div><b>{count("Kitchen Documents")}</b><span>Kitchen documents</span></div>
+</div>
 </div>
 
-## Kitchen tools
+<h2 class="rdb-section-head">The menu <small>Browse by course</small></h2>
 
-<div class="rdb-cards" markdown="0">
-{tool_cards}
+<div class="rdb-cards rdb-cards-sections" markdown="0">
+{chr(10).join(cards)}
 </div>
 
-## Using this site
+<h2 class="rdb-section-head">Kitchen tools <small>For service and planning</small></h2>
 
-- **Search**: press <kbd>/</kbd> or use the search box to find any recipe, ingredient or technique.
-- **Change the servings**: every recipe is written for 8. Use the servings box at the top of a recipe and every quantity (and the costing) updates.
-- **Kitchen mode**: on a recipe, tap a method step to tick it off, and tap a time (e.g. *10 minutes*) to start a timer. **Screen on** stops your phone or tablet going to sleep.
-- **Large text** and **Print**: buttons in the bottom right of every page.
-- **Install on your phone**: open the browser menu and choose **Add to Home screen** (Android) or **Share → Add to Home Screen** (iPhone). Pages you've opened then work without signal.
+<div class="rdb-menu" markdown="0">
+{menu}
+</div>
 
-Seasoning, raising agents and gelatine don't always scale exactly, so taste and adjust when scaling up a lot.
+<h2 class="rdb-section-head">Using this site</h2>
+
+<div class="rdb-howto" markdown="0">
+<div><b>Search</b>Press <kbd>/</kbd> or use the search box to find any recipe, ingredient or technique.</div>
+<div><b>Change the servings</b>Every recipe is written for 8. Use the servings bar at the top of a recipe and every quantity, and the costing, updates.</div>
+<div><b>Kitchen mode</b>Tap a method step to tick it off, and tap a time (e.g. <i>10 minutes</i>) to start a timer. <b style="display:inline;font-size:inherit">Screen on</b> stops your phone or tablet going to sleep.</div>
+<div><b>Large text and Print</b>Buttons in the bottom right of every page.</div>
+<div><b>Install on your phone</b>Browser menu &rarr; <i>Add to Home screen</i> (Android) or Share &rarr; <i>Add to Home Screen</i> (iPhone). Pages you've opened then work without signal.</div>
+<div><b>Scaling tip</b>Seasoning, raising agents and gelatine don't always scale exactly, so taste and adjust when scaling up a lot.</div>
+</div>
 """, encoding="utf-8")
 
 

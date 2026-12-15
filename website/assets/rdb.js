@@ -70,6 +70,50 @@
     });
   }
 
+  /* ------------------------------------------------------------ recipe facts as tiles */
+  // The "**Category:** … **Servings:** … **Allergens:** …" lines become tiles. The
+  // label and its text are moved (not copied), so the servings box still finds them.
+  var FACT_KEYS = { "category:": "", "servings:": "", "prep time:": "", "cook time:": "",
+    "allergens:": "rdb-fact-wide rdb-fact-allergens", "tags:": "rdb-fact-wide rdb-fact-tags" };
+  function setupFacts() {
+    var article = $(".md-content article");
+    if (!article) return;
+    $$("p", article).forEach(function (p) {
+      var first = p.firstElementChild;
+      if (!first || first.tagName !== "STRONG" || !(first.textContent.trim().toLowerCase() in FACT_KEYS)) return;
+      if (p.firstChild !== first && p.firstChild.textContent.trim()) return;
+      var wrap = el("div", { class: "rdb-facts" }), cur = null;
+      Array.prototype.slice.call(p.childNodes).forEach(function (n) {
+        var key = n.nodeType === 1 && n.tagName === "STRONG" ? n.textContent.trim().toLowerCase() : null;
+        if (key && key in FACT_KEYS) {
+          cur = el("div", { class: ("rdb-fact " + FACT_KEYS[key]).trim() });
+          wrap.appendChild(cur);
+        } else if (n.nodeName === "BR") return;
+        if (cur) cur.appendChild(n);
+      });
+      $$(".rdb-fact-tags", wrap).forEach(function (f) {
+        var label = $("strong", f), text = f.textContent.replace(label.textContent, "");
+        f.innerHTML = "";
+        f.appendChild(label);
+        text.split(",").map(function (t) { return t.trim(); }).filter(Boolean).forEach(function (t) {
+          f.appendChild(el("span", { class: "rdb-tag" }, esc(t)));
+        });
+      });
+      p.parentNode.replaceChild(wrap, p);
+    });
+  }
+
+  // Allergen chart tables: colour the "Contains" and "May contain" rows.
+  function markAllergenRows() {
+    $$(".md-content article table tbody tr").forEach(function (tr) {
+      $$("td", tr).forEach(function (td) {
+        var t = td.textContent.trim().toLowerCase();
+        if (t === "contains") tr.classList.add("rdb-row-yes");
+        else if (t === "may contain") tr.classList.add("rdb-row-may");
+      });
+    });
+  }
+
   /* ------------------------------------------------------------ servings box + costing */
   function setupScaler() {
     var article = $(".md-content article");
@@ -96,8 +140,9 @@
       '<label><b>Servings:</b> <input type="number" min="1" max="500" value="' + BASE + '" aria-label="Number of servings"></label>' +
       '<span class="rdb-quick">' + [2, 4, 8, 10, 20, 50].map(function (n) { return '<button type="button" data-n="' + n + '">' + n + "</button>"; }).join(" ") + "</span>" +
       '<span class="rdb-note">Written for ' + BASE + " servings. Quantities update as you type.</span>");
-    var h1 = $("h1", article);
-    article.insertBefore(box, h1 ? h1.nextSibling : article.firstChild);
+    var h1 = $("h1", article), facts = $(".rdb-facts", article);
+    var after = facts && (!h1 || (h1.compareDocumentPosition(facts) & Node.DOCUMENT_POSITION_FOLLOWING)) ? facts : h1;
+    article.insertBefore(box, after ? after.nextSibling : article.firstChild);
     var input = $("input", box), note = $(".rdb-note", box);
 
     // Costing under each Ingredients table, matched to the dishes on this page in order.
@@ -445,6 +490,8 @@
   }
 
   document.addEventListener("DOMContentLoaded", function () {
+    setupFacts();
+    markAllergenRows();
     setupScaler();
     setupSteps();
     setupAllergens();
@@ -453,6 +500,11 @@
     setupCostingPage();
     setupTags();
     setupTools();
+    $$(".rdb-hero-search").forEach(function (b) {
+      b.addEventListener("click", function () {
+        setTimeout(function () { var i = $(".md-search__input"); if (i) i.focus(); }, 60);
+      });
+    });
     setupOffline();
   });
 })();
