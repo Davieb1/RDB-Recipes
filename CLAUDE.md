@@ -38,7 +38,9 @@ This folder (on the Desktop as "RDB-Recipes") is synced to https://github.com/Da
   `python tools/scale_recipe.py "<recipe file>" <servings>`
 - Allergens must be listed.
 - **Very important: every recipe, and every dish in a recipe file, must have its allergen chart inside it** (an "## Allergen chart" section), plus an allergen document in `Kitchen Documents/Allergens/`. Both are made with `python tools/allergen_sheet.py "<recipe file>" --into-recipe`. A recipe without its chart is not correct: add the chart before pushing. Re-run the tool whenever a recipe's ingredients or allergens change.
-- Tags are optional (`**Tags:**` line). A finished-dish photo is optional; name it `<recipe file name> - photo.jpg` and keep it beside the recipe.
+- Tags are optional (`**Tags:**` line).
+- **Every recipe should have a photo of the finished, plated dish** (my own photo, taken when I cook it; no AI or stock images). Save it beside the recipe as `<recipe file name> - photo.jpg`; the website shows it at the top of the recipe and on its card. For a file with several dishes, one photo of the plated dish is enough.
+  - A missing photo does not stop a recipe being pushed, but every check lists the recipes still without one.
 - New ingredients can be priced in `costing/ingredient-prices.csv` (spelled as in the recipe). Missing prices are not an error.
 - If I add a photo, scan, PDF or Word file of a recipe, type it into the template (converted to 8 servings if needed), save it in the right folder, and keep the original beside it.
 
@@ -65,6 +67,8 @@ For every file I put in `New Content/`:
 3. Make the allergen document and chart for each new recipe: `python tools/allergen_sheet.py "<recipe file>" --into-recipe`. This saves `Kitchen Documents/Allergens/<recipe name> - Allergens.md` and adds the same "Allergen chart" section into the recipe itself. Read both through and correct them if needed.
 4. Move (not copy) the file out of `New Content/`, so the inbox ends up empty.
 5. Commit and push (one commit per recipe, including its original and allergen document), which updates the website.
+**Dish photos** dropped in `New Content/` (a picture of a finished dish, not of a written recipe): work out which recipe it shows from the file name, or from the picture if the name doesn't say. Convert it to JPG if needed (e.g. PNG or HEIC), shrink it to about 1600 px on the longest side, save it beside that recipe as `<recipe file name> - photo.jpg` (replacing any older photo only if I say so), remove the original from `New Content/`, and commit and push it ("Add photo of <dish> (<folder>)"). If it's unclear which dish it is, ask me first.
+
 If servings are not stated, follow the standing rule for servings in section 3 and push. If anything else is unclear (missing amounts, unreadable text, which folder), type it up but do not push it: ask me first. If a file is still open in Word or another app, wait for the next check.
 
 ## 6. Commits
