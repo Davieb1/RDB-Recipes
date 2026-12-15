@@ -54,9 +54,9 @@ This folder (on the Desktop as "RDB-Recipes") is synced to https://github.com/Da
 - Never delete my files without asking.
 
 ## 5. Ongoing job: check and push automatically
-Start this loop:
+Run this check three times a day, at **12 pm, 4 pm and 8 pm** (UK time). Schedule it with cron `0 12,16,20 * * *`; the cloud check runs at the same times. It used to run every hour; three checks a day is enough.
 
-/loop 1h Check the RDB-Recipes folder on my Desktop for new or changed files. Run `git pull` first. Process everything in `New Content/` as below, then check any other new or changed files the same way. For each one, check it is correct using CLAUDE.md: right folder, 8 servings, template format, allergens listed, allergen chart inside every recipe, nothing personal or junk. Commit and push correct files to GitHub `main`, one clear commit message each (e.g. "Add beurre blanc (Sauces)"); the website rebuilds itself from the push. Do not push anything incorrect. Tell me what is wrong, or fix it if the fix is obvious and tell me what you changed.
+The check: Check the RDB-Recipes folder on my Desktop for new or changed files. Run `git pull` first. Process everything in `New Content/` as below, then check any other new or changed files the same way. For each one, check it is correct using CLAUDE.md: right folder, 8 servings, template format, allergens listed, allergen chart inside every recipe, nothing personal or junk. Commit and push correct files to GitHub `main`, one clear commit message each (e.g. "Add beurre blanc (Sauces)"); the website rebuilds itself from the push. Do not push anything incorrect. Tell me what is wrong, or fix it if the fix is obvious and tell me what you changed.
 
 ### New Content inbox
 For every file I put in `New Content/`:
@@ -74,4 +74,4 @@ One clear message per change, e.g. "Add beurre blanc (Sauces)".
 When setup is done, tell me:
 - where the folder is,
 - whether the first push test worked,
-- that the hourly check is running.
+- that the checks (12 pm, 4 pm, 8 pm) are running.
